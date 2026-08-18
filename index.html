@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulaKYC - Centralized Identity & KYC Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col">
+
+  <!-- Botswana Flag Top Accent Bar -->
+  <div class="h-2 w-full bg-gradient-to-r from-[#0084C9] via-black to-[#0084C9]"></div>
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-lg bg-yellow-400 flex items-center justify-center font-black text-slate-900 text-xl border-2 border-slate-900">
+          P
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight tracking-tight text-slate-900">Pula<span class="text-[#0084C9]">KYC</span></h1>
+          <p class="text-xs text-slate-500">Botswana Unified Verification Engine</p>
+        </div>
+      </div>
+
+      <!-- Navigation / Persona Switcher -->
+      <div x-data class="flex items-center space-x-2 bg-slate-100 p-1 rounded-lg border border-slate-200">
+        <button 
+          @click="$dispatch('switch-tab', 'citizen')" 
+          :class="$store.view.current === 'citizen' ? 'bg-yellow-400 text-slate-900 font-bold shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+          class="px-3 py-1.5 text-xs rounded-md transition-all">
+          D2C Citizen App
+        </button>
+        <button 
+          @click="$dispatch('switch-tab', 'b2b')" 
+          :class="$store.view.current === 'b2b' ? 'bg-yellow-400 text-slate-900 font-bold shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+          class="px-3 py-1.5 text-xs rounded-md transition-all">
+          B2B Web Extension
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main x-data="pulaApp()" x-init="init()" class="flex-grow max-w-7xl mx-auto w-full p-4 md:p-6">
+
+    <!-- ================= D2C CITIZEN DASHBOARD ================= -->
+    <div x-show="$store.view.current === 'citizen'" class="space-y-6">
+      
+      <!-- User Profile & Wallet Banner -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        
+        <!-- Profile Card -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div class="w-14 h-14 rounded-full bg-sky-100 border-2 border-[#0084C9] flex items-center justify-center font-bold text-[#0084C9] text-xl">
+            KM
+          </div>
+          <div>
+            <h2 class="font-bold text-slate-900 text-lg" x-text="user.firstName + ' ' + user.surname"></h2>
+            <p class="text-xs text-slate-500">Omang: <span class="font-mono font-medium text-slate-800" x-text="user.omangNumber"></span></p>
+            <p class="text-xs text-slate-500" x-text="user.location"></p>
+          </div>
+        </div>
+
+        <!-- Digital Wallet Balance -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div class="flex justify-between items-start">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pings Prepaid Wallet</span>
+            <span class="bg-yellow-100 text-slate-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-yellow-300">P0.50 / Ping</span>
+          </div>
+          <div class="my-2">
+            <span class="text-3xl font-black text-slate-900">P<span x-text="user.walletBalanceBWP.toFixed(2)"></span></span>
+          </div>
+          <button @click="topUpWallet()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-xs py-2 rounded-lg transition-colors border border-slate-900">
+            + Top Up Wallet (Orange Money / MyZaka)
+          </button>
+        </div>
+
+        <!-- Vunani Yield Bond Float -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-4 -bottom-4 w-20 h-20 bg-sky-50 rounded-full z-0"></div>
+          <div class="relative z-10">
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Annual Renewal Float Pool</span>
+              <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-300">10% Yield p.a.</span>
+            </div>
+            <div class="my-2">
+              <span class="text-2xl font-black text-slate-900">P<span x-text="user.annualFloatInvestedBWP.toFixed(2)"></span></span>
+              <p class="text-[11px] text-slate-500">Invested in Vunani Short-Term Liquidity Bond</p>
+            </div>
+          </div>
+          <div class="relative z-10 text-[11px] text-slate-600 bg-slate-50 p-2 rounded-md border border-slate-200">
+            Includes P200.00 annual admin fee + auto-renewal pre-funding.
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Main Layout: Documents & Contacts -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Managed Documents List (2 Cols) -->
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="font-bold text-slate-900">Monitored Documents & Licenses</h3>
+              <p class="text-xs text-slate-500">Automated tracking, SMS/WhatsApp/Voice notifications & proxy renewals</p>
+            </div>
+            <button class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3 py-2 rounded-lg transition-colors">
+              + Upload Document
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            <template x-for="doc in user.documents" :key="doc.docId">
+              <div class="p-4 rounded-lg border border-slate-200 bg-slate-50/50 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex items-center space-x-2">
+                    <span class="font-bold text-slate-900 text-sm" x-text="doc.type"></span>
+                    <span x-show="doc.status === 'RENEWAL_DUE_SOON'" class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">
+                      Renewal Action Required
+                    </span>
+                    <span x-show="doc.status === 'VALID'" class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-300">
+                      Up to Date
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-600">Doc No: <span class="font-mono text-slate-800" x-text="doc.documentNumber"></span> | Expires: <span class="font-bold" x-text="doc.expiryDate"></span></p>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                  <template x-if="doc.autoRenewableByProxy">
+                    <span class="text-[11px] text-slate-500 bg-white px-2.5 py-1 rounded border border-slate-200">
+                      Proxy Enabled (P<span x-text="doc.estimatedRenewalCostBWP"></span>)
+                    </span>
+                  </template>
+                  <button @click="triggerRenewalNotice(doc)" class="bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-xs px-3 py-1.5 rounded border border-slate-900 transition-colors">
+                    Simulate Alert
+                  </button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Next of Kin Escalation Panel (1 Col) -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="pb-3 border-b border-slate-100">
+            <h3 class="font-bold text-slate-900">Next of Kin Contact Pipeline</h3>
+            <p class="text-xs text-slate-500">Contacted (x2) if primary notifications go unanswered</p>
+          </div>
+
+          <div class="space-y-3">
+            <template x-for="(nok, index) in user.nextOfKin" :key="index">
+              <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 flex items-center justify-between">
+                <div>
+                  <p class="text-xs font-bold text-slate-900" x-text="nok.name"></p>
+                  <p class="text-[11px] text-slate-500" x-text="nok.relationship + ' • ' + nok.phone"></p>
+                </div>
+                <span class="text-[10px] bg-sky-100 text-[#0084C9] font-bold px-2 py-0.5 rounded">Priority <span x-text="index + 1"></span></span>
+              </div>
+            </template>
+          </div>
+
+          <div class="p-3 bg-sky-50 rounded-lg border border-sky-100 text-xs text-slate-700 space-y-1">
+            <p class="font-bold text-[#0084C9]">Escalation Sequence:</p>
+            <p class="text-[11px]">1. Push & WhatsApp to Citizen</p>
+            <p class="text-[11px]">2. Automated Call to Mobile</p>
+            <p class="text-[11px]">3. SMS/WhatsApp to Next of Kin 1 & 2</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+
+    <!-- ================= B2B CORPORATE / WHITLELIST EXTENSION SIMULATOR ================= -->
+    <div x-show="$store.view.current === 'b2b'" class="max-w-2xl mx-auto space-y-6">
+      
+      <!-- Extension UI Mockup Window -->
+      <div class="bg-white rounded-2xl border-2 border-slate-900 shadow-xl overflow-hidden">
+        
+        <!-- Chrome Extension Header -->
+        <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <div class="w-6 h-6 rounded bg-yellow-400 text-slate-900 font-bold flex items-center justify-center text-xs">P</div>
+            <span class="text-xs font-bold tracking-wider">PulaKYC Extension v2.4</span>
+          </div>
+          <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">Enterprise Context</span>
+        </div>
+
+        <div class="p-6 space-y-5">
+          
+          <!-- Selecting Corporate Partner Type -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Requesting Institution</label>
+            <select x-model="selectedRequester" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs text-slate-900 font-medium focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+              <option value="fnb">First National Bank Botswana (Standard Push Consent)</option>
+              <option value="police">Botswana Police Service (Whitelisted Instant Lookup)</option>
+              <option value="immigration">Department of Immigration (Whitelisted Instant Lookup)</option>
+            </select>
+          </div>
+
+          <!-- Query Parameters -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">National ID (Omang)</label>
+              <input type="text" x-model="searchOmang" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs font-mono focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Surname</label>
+              <input type="text" x-model="searchSurname" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-xs focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Query Action Button -->
+          <button @click="executeB2BQuery()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-xs py-3 rounded-lg border border-slate-900 shadow-sm transition-all">
+            Perform KYC Ping Verification (Charge: P0.50)
+          </button>
+
+          <!-- Result Window -->
+          <div x-show="queryResult" x-transition class="pt-4 border-t border-slate-200 space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold text-slate-700">Verification Payload Status:</span>
+              <span :class="queryResult.success ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'" class="text-[10px] font-bold px-2 py-0.5 rounded" x-text="queryResult.status"></span>
+            </div>
+
+            <template x-if="queryResult.success">
+              <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs font-mono space-y-1 text-slate-800">
+                <p>Full Name: <span class="font-bold" x-text="queryResult.data.name"></span></p>
+                <p>Omang: <span x-text="queryResult.data.omang"></span></p>
+                <p>Drivers License: <span class="text-emerald-700 font-bold" x-text="queryResult.data.dlStatus"></span></p>
+                <p class="text-[10px] text-slate-400 pt-2 border-t border-slate-200">Wallet Micro-Deduction Logged: P0.50 | Transaction ID: TX-BW-99201</p>
+              </div>
+            </template>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Live Consent Modal Simulation (Citizen Side Alert) -->
+    <div x-show="showConsentModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" x-cloak>
+      <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 border-2 border-slate-900 shadow-2xl">
+        <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mx-auto border border-yellow-300">
+          <svg class="w-6 h-6 text-slate-900" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m0 0v2m0-2h2m-2 0H10m0-6h4m-2 0V7m0 0V5m0 2h2m-2 0H10"></path></svg>
+        </div>
+        
+        <div class="text-center space-y-1">
+          <h3 class="font-bold text-slate-900 text-base">KYC Access Authorization Request</h3>
+          <p class="text-xs text-slate-600"><span class="font-bold text-slate-900" x-text="pendingRequesterName"></span> is requesting access to your verified Drivers License & Omang details.</p>
+        </div>
+
+        <div class="bg-slate-50 p-3 rounded-lg text-[11px] text-slate-500 border border-slate-200">
+          Fee of <span class="font-bold text-slate-800">P0.50</span> will be debited from your PulaKYC wallet upon approval.
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button @click="rejectConsent()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-lg border border-slate-300">
+            Decline
+          </button>
+          <button @click="approveConsent()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-xs py-2.5 rounded-lg border border-slate-900">
+            Approve & Share
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.store('view', {
+        current: 'citizen'
+      });
+    });
+
+    document.addEventListener('switch-tab', (e) => {
+      Alpine.store('view').current = e.detail;
+    });
+
+    function pulaApp() {
+      return {
+        user: {
+          firstName: 'Kagiso',
+          surname: 'Motswagole',
+          omangNumber: '928311214',
+          location: 'Gaborone, Extension 11',
+          walletBalanceBWP: 45.50,
+          annualFloatInvestedBWP: 1200.00,
+          nextOfKin: [
+            { name: 'Mpho Motswagole', relationship: 'Spouse', phone: '+267 72 111 222' },
+            { name: 'Tshepo Motswagole', relationship: 'Brother', phone: '+267 73 333 444' }
+          ],
+          documents: [
+            { docId: '1', type: 'National ID (Omang)', documentNumber: '928311214', expiryDate: '2027-04-15', autoRenewableByProxy: false, status: 'VALID' },
+            { docId: '2', type: "Driver's License (Class B)", documentNumber: 'DL-BW-88201', expiryDate: '2026-09-10', autoRenewableByProxy: true, estimatedRenewalCostBWP: 350.00, status: 'RENEWAL_DUE_SOON' },
+            { docId: '3', type: "Nurses Practicing License", documentNumber: 'NCB-2024-991', expiryDate: '2026-12-31', autoRenewableByProxy: true, estimatedRenewalCostBWP: 200.00, status: 'VALID' }
+          ]
+        },
+        selectedRequester: 'fnb',
+        searchOmang: '928311214',
+        searchSurname: 'Motswagole',
+        showConsentModal: false,
+        pendingRequesterName: '',
+        queryResult: null,
+
+        topUpWallet() {
+          this.user.walletBalanceBWP += 20.00;
+          alert('Successfully added P20.00 via Orange Money!');
+        },
+
+        triggerRenewalNotice(doc) {
+          alert(`[SIMULATION] Omnichannel alert fired for ${doc.type}.\n1. WhatsApp sent to +26771234567\n2. Voice Call queued\n3. Escalation contacts (Mpho & Tshepo) standby.`);
+        },
+
+        executeB2BQuery() {
+          this.queryResult = null;
+          if (this.selectedRequester === 'police' || this.selectedRequester === 'immigration') {
+            // Whitelisted Entity (No Consent Modal)
+            this.deductWalletAndRender('Verified (Whitelisted Override)');
+          } else {
+            // Commercial Institution (Requires User Approval)
+            this.pendingRequesterName = 'First National Bank Botswana';
+            this.showConsentModal = true;
+          }
+        },
+
+        approveConsent() {
+          this.showConsentModal = false;
+          this.deductWalletAndRender('Verified (User Approved)');
+        },
+
+        rejectConsent() {
+          this.showConsentModal = false;
+          this.queryResult = {
+            success: false,
+            status: 'REJECTED_BY_USER'
+          };
+        },
+
+        deductWalletAndRender(statusText) {
+          if (this.user.walletBalanceBWP >= 0.50) {
+            this.user.walletBalanceBWP -= 0.50;
+            this.queryResult = {
+              success: true,
+              status: statusText,
+              data: {
+                name: `${this.user.firstName} ${this.user.surname}`,
+                omang: this.user.omangNumber,
+                dlStatus: 'Valid (DL-BW-88201)'
+              }
+            };
+          } else {
+            alert('Insufficient wallet balance to perform KYC verification ping!');
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>
