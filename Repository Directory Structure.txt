@@ -1,0 +1,17 @@
+pulakyc/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml              # CI/CD for GitHub Pages deployment
+├── apps/
+│   ├── d2c-mobile-web/             # Citizen Dashboard & Vault App
+│   └── b2b-extension/              # Browser Extension for Banks/Police
+├── packages/
+│   ├── core-schema/                # Shared TypeScript models & mock datasets
+│   └── ui-components/              # Flag-inspired Tailwind design system
+├── server/
+│   ├── src/
+│   │   ├── routes/ping.ts          # Wallet deduction & lookup API
+│   │   ├── routes/renewal.ts       # Expiration & proxy workflow triggers
+│   │   └── services/vunani.ts      # 10% Bond Float yield integration
+│   └── package.json
+└── README.md

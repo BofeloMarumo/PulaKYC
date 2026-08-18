@@ -1,0 +1,53 @@
+{
+  "users": [
+    {
+      "userId": "usr_bw_001",
+      "firstName": "Kagiso",
+      "surname": "Motswagole",
+      "omangNumber": "928311214",
+      "phoneNumber": "+26771234567",
+      "email": "k.motswagole@gov.bw",
+      "location": "Gaborone, Extension 11",
+      "walletBalanceBWP": 45.50,
+      "annualFloatInvestedBWP": 1200.00,
+      "bondYieldRate": 0.10,
+      "investmentPartner": "Vunani Capital Botswana",
+      "nextOfKin": [
+        { "name": "Mpho Motswagole", "relationship": "Spouse", "phone": "+26772111222" },
+        { "name": "Tshepo Motswagole", "relationship": "Brother", "phone": "+26773333444" }
+      ],
+      "documents": [
+        {
+          "docId": "doc_omang_01",
+          "type": "National ID (Omang)",
+          "documentNumber": "928311214",
+          "expiryDate": "2027-04-15",
+          "autoRenewableByProxy": false,
+          "status": "VALID"
+        },
+        {
+          "docId": "doc_drv_02",
+          "type": "Driver's License (Class B)",
+          "documentNumber": "DL-BW-88201",
+          "expiryDate": "2026-09-10",
+          "autoRenewableByProxy": true,
+          "estimatedRenewalCostBWP": 350.00,
+          "status": "RENEWAL_DUE_SOON"
+        },
+        {
+          "docId": "doc_nurse_03",
+          "type": "Nurses Practicing License",
+          "documentNumber": "NCB-2024-991",
+          "expiryDate": "2026-12-31",
+          "autoRenewableByProxy": true,
+          "estimatedRenewalCostBWP": 200.00,
+          "status": "VALID"
+        }
+      ]
+    }
+  ],
+  "whitelistEntities": [
+    { "entityId": "gov_police", "name": "Botswana Police Service", "bypassConsentPrompt": true },
+    { "entityId": "gov_immig", "name": "Department of Immigration", "bypassConsentPrompt": true }
+  ]
+}
