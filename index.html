@@ -98,15 +98,23 @@
         </div>
       </nav>
 
-      <!-- Footer / signed-in admin -->
-      <div class="p-3 border-t border-white/[0.06]">
-        <div class="flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-white/[0.04] transition-colors cursor-pointer">
-          <div class="w-8 h-8 rounded-full bg-[#37A6E8]/20 text-[#37A6E8] flex items-center justify-center font-bold text-xs shrink-0">KO</div>
-          <div class="leading-tight min-w-0">
-            <p class="text-white text-xs font-bold truncate">Katlego Otsile</p>
-            <p class="text-slate-500 text-[10px] truncate">System Administrator</p>
+      <!-- Footer / signed-in user switcher -->
+      <div class="p-3 border-t border-white/[0.06] space-y-2">
+        <p class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-600">Viewing As</p>
+        <div class="flex items-center gap-2.5 px-2 py-2 rounded-lg bg-white/[0.04]">
+          <div class="w-8 h-8 rounded-full bg-[#37A6E8]/20 text-[#37A6E8] flex items-center justify-center font-bold text-xs shrink-0" x-text="initials(currentUser.name)"></div>
+          <div class="leading-tight min-w-0 flex-1">
+            <p class="text-white text-xs font-bold truncate" x-text="currentUser.name"></p>
+            <p class="text-slate-500 text-[10px] truncate" x-text="currentUser.role === 'admin' ? 'System Administrator' : 'Renewals Executive'"></p>
           </div>
         </div>
+        <select @change="switchUser($event.target.value)"
+          class="w-full bg-white/[0.04] border border-white/[0.08] text-slate-300 text-[11px] font-semibold rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
+          <option value="admin::Katlego Otsile" :selected="currentUser.role === 'admin'">Admin — Katlego Otsile</option>
+          <template x-for="exec in renewalsExecutives" :key="exec">
+            <option :value="'executive::' + exec" :selected="currentUser.role === 'executive' && currentUser.name === exec" x-text="'Executive — ' + exec"></option>
+          </template>
+        </select>
       </div>
     </aside>
 
@@ -289,6 +297,59 @@
               </tbody>
             </table>
           </div>
+
+          <!-- Renewal Assignment (Admin only) -->
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <div>
+                <h2 class="font-bold text-slate-900 text-sm">Renewal Assignment</h2>
+                <p class="text-[11px] text-slate-500">Assign each open renewal to a Renewals Executive</p>
+              </div>
+              <template x-if="currentUser.role !== 'admin'">
+                <span class="text-[10px] font-bold bg-slate-100 text-slate-500 px-2.5 py-1 rounded-md">Admin only</span>
+              </template>
+            </div>
+
+            <template x-if="currentUser.role === 'admin'">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 border-b border-slate-100 text-slate-500 uppercase text-[10px] tracking-wide font-bold">
+                  <tr>
+                    <th class="px-5 py-3">Citizen</th>
+                    <th class="px-5 py-3">Document</th>
+                    <th class="px-5 py-3">Stage</th>
+                    <th class="px-5 py-3">Deadline</th>
+                    <th class="px-5 py-3">Assigned Executive</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <template x-for="item in followUpList" :key="item.id">
+                    <tr class="hover:bg-slate-50 transition-colors">
+                      <td class="px-5 py-3.5">
+                        <p class="font-bold text-slate-900" x-text="item.personName"></p>
+                        <p class="text-[10px] font-mono-id text-slate-400" x-text="item.omang"></p>
+                      </td>
+                      <td class="px-5 py-3.5 font-medium text-slate-700" x-text="item.docType"></td>
+                      <td class="px-5 py-3.5">
+                        <template x-if="item.stage === 'not_contacted'"><span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2.5 py-1 rounded-full">Not Contacted</span></template>
+                        <template x-if="item.stage === 'reached'"><span class="bg-sky-100 text-[#0C5AA6] text-[10px] font-bold px-2.5 py-1 rounded-full">Reached</span></template>
+                        <template x-if="item.stage === 'connected'"><span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-1 rounded-full">Connected</span></template>
+                        <template x-if="item.stage === 'updated'"><span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2.5 py-1 rounded-full">✓ Completed</span></template>
+                      </td>
+                      <td class="px-5 py-3.5 text-rose-600 font-semibold" x-text="item.expiryDate"></td>
+                      <td class="px-5 py-3.5">
+                        <select @change="assignExecutive(item, $event.target.value)"
+                          class="bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
+                          <template x-for="exec in renewalsExecutives" :key="exec">
+                            <option :value="exec" :selected="item.assignedTo === exec" x-text="exec"></option>
+                          </template>
+                        </select>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </template>
+          </div>
         </div>
 
 
@@ -301,6 +362,9 @@
                 <div class="flex items-center gap-2">
                   <h2 class="font-bold text-slate-900 text-sm">Renewal Follow-up Sequence</h2>
                   <span class="bg-[#37A6E8]/10 text-[#0C5AA6] text-[10px] font-bold px-2 py-0.5 rounded-md">3-Touch Strategy</span>
+                  <template x-if="currentUser.role === 'executive'">
+                    <span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2 py-0.5 rounded-md">My Queue</span>
+                  </template>
                 </div>
                 <p class="text-[11px] text-slate-500 mt-0.5">SMS / Email → Phone call logged → WhatsApp or portal upload verified</p>
               </div>
@@ -332,9 +396,42 @@
                 <p class="text-lg font-extrabold text-emerald-700" x-text="getStageCount('updated')"></p>
               </div>
             </div>
+
+            <!-- View mode / executive filter / sort toolbar -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-[11px] font-semibold">
+                <button @click="pipelineViewMode = 'card'" :class="pipelineViewMode === 'card' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'" class="px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2z"></path></svg>
+                  Cards
+                </button>
+                <button @click="pipelineViewMode = 'table'" :class="pipelineViewMode === 'table' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'" class="px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+                  Table
+                </button>
+                <button @click="pipelineViewMode = 'kanban'" :class="pipelineViewMode === 'kanban' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'" class="px-3 py-1.5 rounded-md transition-colors flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3H5a2 2 0 00-2 2v14a2 2 0 002 2h4m0-18h10a2 2 0 012 2v14a2 2 0 01-2 2H9m0-18v18"></path></svg>
+                  Kanban
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <select x-model="executiveFilter" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-[11px] font-semibold focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
+                  <option value="all">All Executives</option>
+                  <template x-for="exec in renewalsExecutives" :key="exec">
+                    <option :value="exec" x-text="exec"></option>
+                  </template>
+                </select>
+                <button @click="pipelineSortBy = pipelineSortBy === 'expiry_asc' ? 'expiry_desc' : 'expiry_asc'"
+                  class="bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg px-3 py-2 text-[11px] font-semibold text-slate-600 flex items-center gap-1.5 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9M3 12h5m6 8l4-4m0 0l4 4m-4-4v12"></path></svg>
+                  <span x-text="'Deadline ' + (pipelineSortBy === 'expiry_asc' ? '↑ Soonest' : '↓ Latest')"></span>
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- ===== a. CARD VIEW ===== -->
+          <div x-show="pipelineViewMode === 'card'" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <template x-for="item in filteredFollowups" :key="item.id">
               <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
 
@@ -358,6 +455,16 @@
                   <template x-if="item.reminderDate">
                     <p class="text-amber-700 font-semibold">Next reminder: <span x-text="item.reminderDate"></span></p>
                   </template>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-bold uppercase tracking-wide text-slate-400 text-[10px]">Assigned to</span>
+                  <select :disabled="currentUser.role !== 'admin'" @change="assignExecutive(item, $event.target.value)"
+                    class="bg-white border border-slate-200 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-700 disabled:bg-slate-50 disabled:text-slate-500 focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
+                    <template x-for="exec in renewalsExecutives" :key="exec">
+                      <option :value="exec" :selected="item.assignedTo === exec" x-text="exec"></option>
+                    </template>
+                  </select>
                 </div>
 
                 <div class="space-y-2">
@@ -391,6 +498,96 @@
                       </div>
                     </template>
                   </div>
+                </div>
+              </div>
+            </template>
+            <template x-if="filteredFollowups.length === 0">
+              <div class="md:col-span-2 text-center py-12 bg-white rounded-xl border border-slate-200">
+                <p class="text-xs font-semibold text-slate-400">No renewals match the current filters.</p>
+              </div>
+            </template>
+          </div>
+
+          <!-- ===== b. TABLE VIEW ===== -->
+          <div x-show="pipelineViewMode === 'table'" class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-100 text-slate-500 uppercase text-[10px] tracking-wide font-bold">
+                <tr>
+                  <th class="px-5 py-3">Document Owner</th>
+                  <th class="px-5 py-3">Document Type</th>
+                  <th class="px-5 py-3">Sequence Stage</th>
+                  <th class="px-5 py-3">Renewal Deadline</th>
+                  <th class="px-5 py-3">Assignee</th>
+                  <th class="px-5 py-3 text-right">Next Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <template x-for="item in filteredFollowups" :key="item.id">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-5 py-3.5">
+                      <p class="font-bold text-slate-900" x-text="item.personName"></p>
+                      <p class="text-[10px] font-mono-id text-slate-400" x-text="item.omang"></p>
+                    </td>
+                    <td class="px-5 py-3.5 font-medium text-slate-700" x-text="item.docType"></td>
+                    <td class="px-5 py-3.5">
+                      <template x-if="item.stage === 'not_contacted'"><span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2.5 py-1 rounded-full">Not Contacted</span></template>
+                      <template x-if="item.stage === 'reached'"><span class="bg-sky-100 text-[#0C5AA6] text-[10px] font-bold px-2.5 py-1 rounded-full">Reached</span></template>
+                      <template x-if="item.stage === 'connected'"><span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-1 rounded-full">Connected</span></template>
+                      <template x-if="item.stage === 'updated'"><span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2.5 py-1 rounded-full">✓ Completed</span></template>
+                    </td>
+                    <td class="px-5 py-3.5 text-rose-600 font-semibold" x-text="item.expiryDate"></td>
+                    <td class="px-5 py-3.5">
+                      <select :disabled="currentUser.role !== 'admin'" @change="assignExecutive(item, $event.target.value)"
+                        class="bg-slate-50 border border-slate-200 rounded-md px-2 py-1 text-[11px] font-semibold text-slate-700 disabled:bg-transparent disabled:border-transparent focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
+                        <template x-for="exec in renewalsExecutives" :key="exec">
+                          <option :value="exec" :selected="item.assignedTo === exec" x-text="exec"></option>
+                        </template>
+                      </select>
+                    </td>
+                    <td class="px-5 py-3.5 text-right">
+                      <button @click="triggerNextAction(item)" :disabled="item.stage === 'updated'"
+                        class="font-bold text-[11px] px-3 py-1.5 rounded-md transition-colors disabled:opacity-40"
+                        :class="item.stage === 'not_contacted' ? 'bg-sky-50 text-[#0C5AA6] hover:bg-sky-100' : item.stage === 'reached' ? 'bg-amber-50 text-amber-800 hover:bg-amber-100' : item.stage === 'connected' ? 'bg-[#0B1220] text-white hover:bg-[#0F1729]' : 'bg-emerald-50 text-emerald-700'"
+                        x-text="nextActionLabel(item)"></button>
+                    </td>
+                  </tr>
+                </template>
+                <template x-if="filteredFollowups.length === 0">
+                  <tr><td colspan="6" class="text-center py-10 text-xs font-semibold text-slate-400">No renewals match the current filters.</td></tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- ===== c. KANBAN VIEW ===== -->
+          <div x-show="pipelineViewMode === 'kanban'" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-start">
+            <template x-for="col in kanbanStages" :key="col.key">
+              <div class="bg-slate-100/70 rounded-xl border border-slate-200 flex flex-col"
+                @dragover.prevent @drop="handleDrop(col.key)">
+                <div class="px-3.5 py-3 flex items-center justify-between border-b border-slate-200">
+                  <span class="text-[11px] font-bold uppercase tracking-wide" :class="col.textClass" x-text="col.label"></span>
+                  <span class="text-[10px] font-bold bg-white px-2 py-0.5 rounded-full text-slate-500" x-text="getStageCount(col.key)"></span>
+                </div>
+                <div class="p-2.5 space-y-2.5 min-h-[120px]">
+                  <template x-for="item in kanbanItems(col.key)" :key="item.id">
+                    <div draggable="true" @dragstart="draggedItem = item"
+                      class="bg-white rounded-lg border border-slate-200 p-3.5 space-y-2.5 cursor-grab active:cursor-grabbing hover:shadow-sm transition-shadow">
+                      <div>
+                        <p class="font-bold text-slate-900 text-[12px]" x-text="item.personName"></p>
+                        <p class="text-[10px] font-mono-id text-slate-400" x-text="item.omang"></p>
+                      </div>
+                      <p class="text-[11px] font-medium text-slate-600" x-text="item.docType"></p>
+                      <div class="flex items-center justify-between text-[10px]">
+                        <span class="text-rose-600 font-bold" x-text="item.expiryDate"></span>
+                        <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-semibold" x-text="item.assignedTo"></span>
+                      </div>
+                    </div>
+                  </template>
+                  <template x-if="kanbanItems(col.key).length === 0">
+                    <div class="text-center py-6">
+                      <p class="text-[10px] font-semibold text-slate-400">Drop a renewal here</p>
+                    </div>
+                  </template>
                 </div>
               </div>
             </template>
@@ -758,6 +955,20 @@
         searchQuery: '',
         sortBy: 'expiry_urgent',
         pipelineStageFilter: 'all',
+        pipelineViewMode: 'card',
+        pipelineSortBy: 'expiry_asc',
+        executiveFilter: 'all',
+        draggedItem: null,
+
+        renewalsExecutives: ['Naledi Sethora', 'Boitumelo Kereng', 'Thato Mmusi'],
+        currentUser: { role: 'admin', name: 'Katlego Otsile' },
+
+        kanbanStages: [
+          { key: 'not_contacted', label: 'Not Contacted', textClass: 'text-slate-500' },
+          { key: 'reached', label: 'Reached', textClass: 'text-[#0C5AA6]' },
+          { key: 'connected', label: 'Connected', textClass: 'text-amber-700' },
+          { key: 'updated', label: 'Updated', textClass: 'text-emerald-700' }
+        ],
 
         agentSession: {
           isLoggedIn: true,
@@ -793,21 +1004,21 @@
             id: 'f_1', personName: 'Kagiso Motswagole', omang: '928311214',
             phone: '+267 71 234 567', email: 'k.motswagole@gov.bw',
             docType: "Driver's License", expiryDate: '2026-09-10',
-            stage: 'not_contacted', reminderDate: '',
+            stage: 'not_contacted', reminderDate: '', assignedTo: 'Naledi Sethora',
             notes: [{ timestamp: '2026-08-19 08:00', text: 'Expiration alert generated by system.' }]
           },
           {
             id: 'f_2', personName: 'Lorato Sebina', omang: '610293847',
             phone: '+267 72 998 112', email: 'l.sebina@tnmobile.bw',
             docType: 'Tractor Vehicle License', expiryDate: '2026-09-05',
-            stage: 'reached', reminderDate: '',
+            stage: 'reached', reminderDate: '', assignedTo: 'Boitumelo Kereng',
             notes: [{ timestamp: '2026-08-18 10:15', text: 'Automated SMS & Email notification sent from platform.' }]
           },
           {
             id: 'f_3', personName: 'Tebogo Molefe', omang: '593029182',
             phone: '+267 73 445 120', email: 't.molefe@health.gov.bw',
             docType: 'Nurses Practicing License', expiryDate: '2026-08-30',
-            stage: 'connected', reminderDate: '2026-08-25',
+            stage: 'connected', reminderDate: '2026-08-25', assignedTo: 'Naledi Sethora',
             notes: [
               { timestamp: '2026-08-18 14:00', text: 'Automated SMS sent.' },
               { timestamp: '2026-08-19 09:30', text: 'Call logged: Citizen acknowledged. Promised to scan and send updated license via WhatsApp by 25th August.' }
@@ -817,7 +1028,7 @@
             id: 'f_4', personName: 'Neo Kgosi', omang: '837291012',
             phone: '+267 74 112 009', email: 'n.kgosi@btc.bw',
             docType: 'National ID (Omang)', expiryDate: '2026-09-28',
-            stage: 'updated', reminderDate: '',
+            stage: 'updated', reminderDate: '', assignedTo: 'Thato Mmusi',
             notes: [
               { timestamp: '2026-08-17 11:00', text: 'Touch 1 SMS sent.' },
               { timestamp: '2026-08-18 16:20', text: 'Document scan received via WhatsApp chat and uploaded to vault.' }
@@ -856,7 +1067,26 @@
           }
         ],
 
-        init() {},
+        init() {
+          this.executiveFilter = this.currentUser.role === 'executive' ? this.currentUser.name : 'all';
+        },
+
+        switchUser(value) {
+          const [role, name] = value.split('::');
+          this.currentUser = { role, name };
+          this.executiveFilter = role === 'executive' ? name : 'all';
+        },
+        initials(name) {
+          return name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        },
+        assignExecutive(item, execName) {
+          const previous = item.assignedTo;
+          item.assignedTo = execName;
+          item.notes.unshift({
+            timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '),
+            text: `Reassigned from ${previous || 'Unassigned'} to ${execName} by ${this.currentUser.name}.`
+          });
+        },
 
         pageTitle() {
           return {
@@ -875,15 +1105,64 @@
           }[this.view];
         },
 
+        get visibleFollowups() {
+          let list = this.followUpList;
+          if (this.currentUser.role === 'executive') {
+            list = list.filter(item => item.assignedTo === this.currentUser.name);
+          }
+          if (this.executiveFilter !== 'all') {
+            list = list.filter(item => item.assignedTo === this.executiveFilter);
+          }
+          return list;
+        },
         get filteredFollowups() {
-          if (this.pipelineStageFilter === 'all') return this.followUpList;
-          return this.followUpList.filter(item => item.stage === this.pipelineStageFilter);
+          let list = this.visibleFollowups;
+          if (this.pipelineStageFilter !== 'all') {
+            list = list.filter(item => item.stage === this.pipelineStageFilter);
+          }
+          list = [...list].sort((a, b) => {
+            const diff = new Date(a.expiryDate) - new Date(b.expiryDate);
+            return this.pipelineSortBy === 'expiry_asc' ? diff : -diff;
+          });
+          return list;
+        },
+        kanbanItems(stageKey) {
+          return this.visibleFollowups
+            .filter(item => item.stage === stageKey)
+            .sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate));
+        },
+        handleDrop(newStage) {
+          if (!this.draggedItem || this.draggedItem.stage === newStage) { this.draggedItem = null; return; }
+          const item = this.draggedItem;
+          const stageLabel = this.kanbanStages.find(s => s.key === newStage)?.label || newStage;
+          item.stage = newStage;
+          item.notes.unshift({
+            timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '),
+            text: `Stage moved to '${stageLabel}' via Kanban board by ${this.currentUser.name}.`
+          });
+          this.draggedItem = null;
+        },
+        nextActionLabel(item) {
+          return {
+            not_contacted: 'Send SMS + Email',
+            reached: 'Log Call',
+            connected: 'Mark Updated',
+            updated: '✓ Completed'
+          }[item.stage];
+        },
+        triggerNextAction(item) {
+          if (item.stage === 'not_contacted') this.executeTouchOne(item);
+          else if (item.stage === 'reached') this.openPhoneCallModal(item);
+          else if (item.stage === 'connected') this.openFinalizeModal(item);
         },
         getPendingFollowupsCount() {
-          return this.followUpList.filter(item => item.stage !== 'updated').length;
+          const base = this.currentUser.role === 'executive'
+            ? this.followUpList.filter(item => item.assignedTo === this.currentUser.name)
+            : this.followUpList;
+          return base.filter(item => item.stage !== 'updated').length;
         },
         getStageCount(stageName) {
-          return this.followUpList.filter(item => item.stage === stageName).length;
+          return this.visibleFollowups.filter(item => item.stage === stageName).length;
         },
 
         executeTouchOne(item) {
