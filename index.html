@@ -3,705 +3,652 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PulaKYC - Centralized Identity & Renewal Management Platform</title>
+  <title>PulaKYC — Identity & Renewal Management</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
   <style>
     [x-cloak] { display: none !important; }
+    * { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+    .font-mono-id { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 8px; }
+    .nav-item { position: relative; }
+    .nav-item.active::before {
+      content: '';
+      position: absolute; left: -20px; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 20px; border-radius: 3px; background: #37A6E8;
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans min-h-screen flex flex-col antialiased">
+<body class="bg-[#F6F7F9] text-[#0F172A] antialiased">
 
-  <!-- Botswana Flag Top Accent Bar -->
-  <div class="h-3 w-full bg-gradient-to-r from-[#0084C9] via-black to-[#0084C9] shadow-xs"></div>
+  <div x-data="pulaKYCApp()" x-init="init()" class="flex min-h-screen">
 
-  <!-- Modernized Enlarged Header Navigation -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-      
-      <!-- Logo & Platform Identity -->
-      <div class="flex items-center space-x-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-yellow-400 flex items-center justify-center font-black text-slate-900 text-2xl border-2 border-slate-900 shadow-sm transition-transform hover:scale-105">
-          P
+    <!-- ============= SIDEBAR ============= -->
+    <aside class="w-64 shrink-0 bg-[#0B1220] text-slate-300 flex flex-col h-screen sticky top-0">
+
+      <!-- Brand -->
+      <div class="px-5 pt-6 pb-5 flex items-center gap-2.5 border-b border-white/[0.06]">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#37A6E8] to-[#0C5AA6] flex items-center justify-center shrink-0">
+          <svg class="w-4.5 h-4.5 text-white" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
         </div>
-        <div>
-          <h1 class="font-extrabold text-2xl leading-tight tracking-tight text-slate-900">
-            Pula<span class="text-[#0084C9]">KYC</span>
-          </h1>
-          <p class="text-xs text-slate-500 font-medium">Botswana Identity & Document Renewal Pipeline</p>
+        <div class="leading-tight">
+          <p class="font-extrabold text-white text-[15px] tracking-tight">PulaKYC</p>
+          <p class="text-[10px] text-slate-500 font-medium">National Identity Platform</p>
         </div>
       </div>
 
-      <!-- Main Navigation Tabs -->
-      <nav x-data class="flex items-center space-x-1.5 bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200 text-xs font-bold shadow-inner">
-        <button 
-          @click="$dispatch('switch-tab', 'corp-dashboard')" 
-          :class="$store.view.current === 'corp-dashboard' ? 'bg-yellow-400 text-slate-900 shadow-md border border-slate-900' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'"
-          class="px-4 py-2.5 rounded-xl transition-all duration-200 flex items-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"></path></svg>
-          Corporate Dashboard
-        </button>
+      <!-- Nav -->
+      <nav class="flex-1 px-3 py-5 space-y-6 overflow-y-auto">
 
-        <button 
-          @click="$dispatch('switch-tab', 'followup-pipeline')" 
-          :class="$store.view.current === 'followup-pipeline' ? 'bg-yellow-400 text-slate-900 shadow-md border border-slate-900' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'"
-          class="px-4 py-2.5 rounded-xl transition-all duration-200 flex items-center gap-2 relative">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-          Follow-up Pipeline
-          <span x-data="pulaKYCApp()" class="ml-1 px-1.5 py-0.5 text-[10px] bg-rose-500 text-white font-black rounded-full" x-text="getPendingFollowupsCount()"></span>
-        </button>
+        <div class="space-y-0.5">
+          <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-600">Workspace</p>
 
-        <button 
-          @click="$dispatch('switch-tab', 'b2b-extension')" 
-          :class="$store.view.current === 'b2b-extension' ? 'bg-yellow-400 text-slate-900 shadow-md border border-slate-900' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'"
-          class="px-4 py-2.5 rounded-xl transition-all duration-200 flex items-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"></path></svg>
-          B2B Extension
-        </button>
+          <button @click="view = 'corp-dashboard'"
+            :class="view === 'corp-dashboard' ? 'nav-item active bg-white/[0.06] text-white' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-semibold transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            Dashboard
+          </button>
 
-        <button 
-          @click="$dispatch('switch-tab', 'admin-table')" 
-          :class="$store.view.current === 'admin-table' ? 'bg-yellow-400 text-slate-900 shadow-md border border-slate-900' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/50'"
-          class="px-4 py-2.5 rounded-xl transition-all duration-200 flex items-center gap-2">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
-          Citizen & Admin Vault
-        </button>
+          <button @click="view = 'followup-pipeline'"
+            :class="view === 'followup-pipeline' ? 'nav-item active bg-white/[0.06] text-white' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'"
+            class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-semibold transition-colors">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l1.586-1.586z"></path></svg>
+              Renewal Pipeline
+            </span>
+            <span class="px-1.5 py-0.5 rounded-md bg-[#37A6E8]/20 text-[#37A6E8] text-[10px] font-bold" x-text="getPendingFollowupsCount()"></span>
+          </button>
+
+          <button @click="view = 'b2b-extension'"
+            :class="view === 'b2b-extension' ? 'nav-item active bg-white/[0.06] text-white' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-semibold transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            B2B Extension
+          </button>
+
+          <button @click="view = 'admin-table'"
+            :class="view === 'admin-table' ? 'nav-item active bg-white/[0.06] text-white' : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'"
+            class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-semibold transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 13a2 2 0 00-2 2v2a2 2 0 002 2h14a2 2 0 002-2v-2a2 2 0 00-2-2H5z"></path></svg>
+            Identity Vault
+          </button>
+        </div>
+
+        <div class="space-y-0.5">
+          <p class="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-600">Live Snapshot</p>
+          <div class="px-3 py-3 rounded-lg bg-white/[0.04] space-y-2.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-500 font-medium">Citizens on file</span>
+              <span class="text-white font-bold" x-text="peopleList.length"></span>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-500 font-medium">Expiring soon</span>
+              <span class="text-amber-400 font-bold" x-text="getDocsExpiringThisMonth().length"></span>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-500 font-medium">Failed approvals</span>
+              <span class="text-rose-400 font-bold" x-text="failedApprovals.length"></span>
+            </div>
+          </div>
+        </div>
       </nav>
 
-    </div>
-  </header>
-
-  <!-- Main Content Layout -->
-  <main x-data="pulaKYCApp()" x-init="init()" class="flex-grow max-w-7xl mx-auto w-full p-4 sm:p-6 space-y-6">
-
-    <!-- ================= 1. CORPORATE DASHBOARD VIEW ================= -->
-    <div x-show="$store.view.current === 'corp-dashboard'" class="space-y-6" x-transition>
-      
-      <!-- Top Metrics Bar -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        
-        <div 
-          @click="openFloatingCard('System Users Breakdown', 'people', peopleList)"
-          class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:border-yellow-400 hover:shadow-lg transition-all cursor-pointer group relative overflow-hidden">
-          <div class="absolute top-0 right-0 w-24 h-24 bg-yellow-400/10 rounded-bl-full pointer-events-none"></div>
-          <div class="flex justify-between items-start">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Registered Citizens</span>
-            <span class="p-2 bg-yellow-100 text-slate-900 rounded-xl group-hover:bg-yellow-400 transition-colors">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-            </span>
+      <!-- Footer / signed-in admin -->
+      <div class="p-3 border-t border-white/[0.06]">
+        <div class="flex items-center gap-2.5 px-2 py-2 rounded-lg hover:bg-white/[0.04] transition-colors cursor-pointer">
+          <div class="w-8 h-8 rounded-full bg-[#37A6E8]/20 text-[#37A6E8] flex items-center justify-center font-bold text-xs shrink-0">KO</div>
+          <div class="leading-tight min-w-0">
+            <p class="text-white text-xs font-bold truncate">Katlego Otsile</p>
+            <p class="text-slate-500 text-[10px] truncate">System Administrator</p>
           </div>
-          <div class="my-3">
-            <span class="text-4xl font-black text-slate-900 tracking-tight" x-text="peopleList.length"></span>
-          </div>
-          <p class="text-xs text-[#0084C9] font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-            View active citizen profiles &rarr;
-          </p>
         </div>
-
-        <div 
-          @click="openFloatingCard('Documents Expediting This Month', 'docs', getDocsExpiringThisMonth())"
-          class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:border-yellow-400 hover:shadow-lg transition-all cursor-pointer group relative overflow-hidden">
-          <div class="absolute top-0 right-0 w-24 h-24 bg-amber-400/10 rounded-bl-full pointer-events-none"></div>
-          <div class="flex justify-between items-start">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Expiring This Month</span>
-            <span class="p-2 bg-amber-100 text-amber-900 rounded-xl group-hover:bg-yellow-400 transition-colors">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </span>
-          </div>
-          <div class="my-3">
-            <span class="text-4xl font-black text-amber-600 tracking-tight" x-text="getDocsExpiringThisMonth().length"></span>
-          </div>
-          <p class="text-xs text-[#0084C9] font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-            View urgent renewal records &rarr;
-          </p>
-        </div>
-
-        <div 
-          @click="openFloatingCard('Failed Approvals Audit Log', 'failed', failedApprovals)"
-          class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm hover:border-yellow-400 hover:shadow-lg transition-all cursor-pointer group relative overflow-hidden">
-          <div class="absolute top-0 right-0 w-24 h-24 bg-rose-400/10 rounded-bl-full pointer-events-none"></div>
-          <div class="flex justify-between items-start">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Failed Approvals</span>
-            <span class="p-2 bg-rose-100 text-rose-700 rounded-xl group-hover:bg-yellow-400 transition-colors">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            </span>
-          </div>
-          <div class="my-3">
-            <span class="text-4xl font-black text-rose-600 tracking-tight" x-text="failedApprovals.length"></span>
-          </div>
-          <p class="text-xs text-[#0084C9] font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-            Troubleshoot rejections &rarr;
-          </p>
-        </div>
-
       </div>
+    </aside>
 
-      <!-- Main Reports Section -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
-        <!-- Report 1: 30-Day Expiration Forecast (2 Cols) -->
-        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
-            <div>
-              <h2 class="font-bold text-slate-900 text-lg">Documents Expiring in Next 30 Days</h2>
-              <p class="text-xs text-slate-500">Filtered expiration timeline across all system vaults</p>
-            </div>
+    <!-- ============= MAIN COLUMN ============= -->
+    <div class="flex-1 min-w-0 flex flex-col">
 
-            <div class="flex items-center space-x-2">
-              <select x-model="filterMonth" class="bg-slate-50 border border-slate-300 text-xs font-bold rounded-xl p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
-                <option value="08">August</option>
-                <option value="09">September</option>
-                <option value="10">October</option>
-                <option value="11">November</option>
-                <option value="12">December</option>
-              </select>
-              <select x-model="filterYear" class="bg-slate-50 border border-slate-300 text-xs font-bold rounded-xl p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
-                <option value="2026">2026</option>
-                <option value="2027">2027</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="space-y-3">
-            <template x-for="doc in filtered30DayDocs" :key="doc.id">
-              <div 
-                @click="openFloatingCard('Document Expiry Details', 'single_doc', [doc])"
-                class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-yellow-50/60 hover:border-yellow-400 transition-all cursor-pointer flex items-center justify-between">
-                <div class="space-y-1">
-                  <div class="flex items-center space-x-2">
-                    <span class="font-bold text-slate-900 text-sm" x-text="doc.personName"></span>
-                    <span class="text-xs text-slate-500 font-mono" x-text="'(ID: ' + doc.omang + ')'"></span>
-                  </div>
-                  <p class="text-xs text-slate-600">Document: <span class="font-bold text-slate-800" x-text="doc.docType"></span> | Expiry: <span class="text-rose-600 font-bold" x-text="doc.expiryDate"></span></p>
-                </div>
-                
-                <span class="text-xs bg-white text-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 font-mono flex items-center gap-1.5 shadow-2xs">
-                  <svg class="w-3.5 h-3.5 text-[#0084C9]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
-                  <span x-text="doc.attachmentName"></span>
-                </span>
-              </div>
-            </template>
-            <template x-if="filtered30DayDocs.length === 0">
-              <div class="text-center py-10 space-y-1">
-                <p class="text-xs font-bold text-slate-400">No document expirations matching selected period.</p>
-              </div>
-            </template>
-          </div>
+      <!-- Topbar -->
+      <header class="h-16 shrink-0 bg-white border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-20">
+        <div>
+          <h1 class="text-[15px] font-extrabold text-slate-900" x-text="pageTitle()"></h1>
+          <p class="text-[11px] text-slate-500" x-text="pageSubtitle()"></p>
         </div>
 
-        <!-- Report 2: Document Type Breakdown (1 Col) -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
-          <div class="pb-4 border-b border-slate-100">
-            <h2 class="font-bold text-slate-900 text-lg">Documents by Type</h2>
-            <p class="text-xs text-slate-500">Distribution across active system vaults</p>
+        <div class="flex items-center gap-3">
+          <div class="relative hidden sm:block">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input type="text" x-model="searchQuery" @focus="view = 'admin-table'" placeholder="Search citizens, Omang, documents…"
+              class="w-72 bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-2 text-xs focus:ring-2 focus:ring-[#37A6E8]/40 focus:border-[#37A6E8] focus:outline-none">
+          </div>
+          <button class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-colors relative">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+            <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+          </button>
+          <button @click="openUploadModal()" class="bg-[#0B1220] hover:bg-[#0F1729] text-white font-bold text-xs px-4 py-2.5 rounded-lg transition-colors flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            New Record
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 space-y-6">
+
+        <!-- ================= 1. DASHBOARD ================= -->
+        <div x-show="view === 'corp-dashboard'" x-cloak class="space-y-6">
+
+          <!-- KPI Row -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+            <div @click="openFloatingCard('System Users Breakdown', 'people', peopleList)"
+              class="bg-white p-5 rounded-xl border border-slate-200 hover:border-[#37A6E8]/50 hover:shadow-sm transition-all cursor-pointer border-l-4 border-l-[#37A6E8]">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Registered Citizens</span>
+                <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+              </div>
+              <p class="text-3xl font-extrabold text-slate-900 mt-2" x-text="peopleList.length"></p>
+              <p class="text-[11px] text-slate-400 font-medium mt-1">Across all vault categories</p>
+            </div>
+
+            <div @click="openFloatingCard('Documents Expediting This Month', 'docs', getDocsExpiringThisMonth())"
+              class="bg-white p-5 rounded-xl border border-slate-200 hover:border-amber-400/60 hover:shadow-sm transition-all cursor-pointer border-l-4 border-l-amber-400">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Expiring This Month</span>
+                <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+              </div>
+              <p class="text-3xl font-extrabold text-amber-600 mt-2" x-text="getDocsExpiringThisMonth().length"></p>
+              <p class="text-[11px] text-slate-400 font-medium mt-1">Needs renewal outreach</p>
+            </div>
+
+            <div @click="openFloatingCard('Failed Approvals Audit Log', 'failed', failedApprovals)"
+              class="bg-white p-5 rounded-xl border border-slate-200 hover:border-rose-400/60 hover:shadow-sm transition-all cursor-pointer border-l-4 border-l-rose-400">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Failed Approvals</span>
+                <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+              </div>
+              <p class="text-3xl font-extrabold text-rose-600 mt-2" x-text="failedApprovals.length"></p>
+              <p class="text-[11px] text-slate-400 font-medium mt-1">Review rejected pings</p>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-slate-200 border-l-4 border-l-emerald-400">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">Ping Revenue (MTD)</span>
+                <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V6m0 12v-2"></path></svg>
+              </div>
+              <p class="text-3xl font-extrabold text-emerald-600 mt-2" x-text="'P' + totalPingRevenue().toFixed(2)"></p>
+              <p class="text-[11px] text-slate-400 font-medium mt-1" x-text="totalPingCount() + ' verification pings'"></p>
+            </div>
           </div>
 
-          <div class="space-y-3">
-            <template x-for="(count, type) in getDocTypeBreakdown()" :key="type">
-              <div 
-                @click="openFloatingCard('Document Category: ' + type, 'docs_by_type', getDocsByType(type))"
-                class="p-3.5 bg-slate-50 hover:bg-yellow-50/80 rounded-xl border border-slate-200 hover:border-yellow-400 transition-all cursor-pointer flex items-center justify-between">
+          <!-- Main Reports -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+            <!-- 30-day forecast -->
+            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 overflow-hidden">
+              <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
                 <div>
-                  <span class="font-bold text-slate-900 text-xs block" x-text="type"></span>
-                  <span class="text-[10px] text-slate-500">Click to preview files</span>
+                  <h2 class="font-bold text-slate-900 text-sm">Documents Expiring — Next 30 Days</h2>
+                  <p class="text-[11px] text-slate-500">Filtered expiration timeline across all vaults</p>
                 </div>
-                <span class="bg-yellow-400 text-slate-900 font-black text-xs px-3 py-1 rounded-lg border border-slate-900 shadow-2xs" x-text="count"></span>
-              </div>
-            </template>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Report 3: Pings by Organization -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
-        <div class="pb-4 border-b border-slate-100">
-          <h2 class="font-bold text-slate-900 text-lg">Verification Pings by Organization</h2>
-          <p class="text-xs text-slate-500">B2B Extension query volumes & wallet micro-transactions (P0.50/ping)</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          <template x-for="org in orgPingSummary" :key="org.name">
-            <div 
-              @click="openFloatingCard('Ping Audit Logs: ' + org.name, 'pings', org.pingLogs)"
-              class="bg-slate-50 hover:bg-yellow-50/60 p-5 rounded-2xl border border-slate-200 hover:border-yellow-400 transition-all cursor-pointer space-y-2">
-              <div class="flex justify-between items-center">
-                <span class="font-bold text-slate-900 text-xs" x-text="org.name"></span>
-                <span class="text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-mono font-bold" x-text="org.type"></span>
-              </div>
-              <div class="flex justify-between items-baseline">
-                <span class="text-3xl font-black text-slate-900" x-text="org.totalPings"></span>
-                <span class="text-xs text-slate-500 font-medium" x-text="'Revenue: P' + (org.totalPings * 0.50).toFixed(2)"></span>
-              </div>
-              <p class="text-[11px] text-[#0084C9] font-bold pt-2 border-t border-slate-200/80">View query history &rarr;</p>
-            </div>
-          </template>
-        </div>
-      </div>
-
-    </div>
-
-
-    <!-- ================= 2. RENEWAL FOLLOW-UP PIPELINE (NEW CRM VIEW) ================= -->
-    <div x-show="$store.view.current === 'followup-pipeline'" class="space-y-6" x-transition x-cloak>
-      
-      <!-- Follow-up CRM Header & Summary Bar -->
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
-          <div>
-            <div class="flex items-center space-x-2">
-              <h2 class="font-extrabold text-slate-900 text-xl">Renewal Follow-up Sequence Pipeline</h2>
-              <span class="bg-yellow-400 text-slate-900 text-xs font-black px-2.5 py-0.5 rounded-full border border-slate-900">3-Touch Strategy</span>
-            </div>
-            <p class="text-xs text-slate-500">Automated SMS/Email reach-out $\rightarrow$ Admin Phone Call Logging $\rightarrow$ WhatsApp / System Upload Verification</p>
-          </div>
-
-          <!-- Pipeline Filter Tabs -->
-          <div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
-            <button @click="pipelineStageFilter = 'all'" :class="pipelineStageFilter === 'all' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'" class="px-3 py-1.5 rounded-lg transition-colors">
-              All (<span x-text="followUpList.length"></span>)
-            </button>
-            <button @click="pipelineStageFilter = 'not_contacted'" :class="pipelineStageFilter === 'not_contacted' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'" class="px-3 py-1.5 rounded-lg transition-colors">
-              Not Contacted
-            </button>
-            <button @click="pipelineStageFilter = 'reached'" :class="pipelineStageFilter === 'reached' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'" class="px-3 py-1.5 rounded-lg transition-colors">
-              Reached (SMS/Email)
-            </button>
-            <button @click="pipelineStageFilter = 'connected'" :class="pipelineStageFilter === 'connected' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'" class="px-3 py-1.5 rounded-lg transition-colors">
-              Connected (Call Logged)
-            </button>
-            <button @click="pipelineStageFilter = 'updated'" :class="pipelineStageFilter === 'updated' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'" class="px-3 py-1.5 rounded-lg transition-colors">
-              Updated (Completed)
-            </button>
-          </div>
-        </div>
-
-        <!-- Stage Metrics Summary Strip -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-            <span class="text-[10px] font-bold text-slate-500 uppercase">Stage 1: Not Contacted</span>
-            <p class="text-xl font-black text-slate-800" x-text="getStageCount('not_contacted')"></p>
-          </div>
-          <div class="p-3.5 bg-sky-50 rounded-xl border border-sky-200 space-y-1">
-            <span class="text-[10px] font-bold text-[#0084C9] uppercase">Stage 2: Reached (SMS+Email)</span>
-            <p class="text-xl font-black text-[#0084C9]" x-text="getStageCount('reached')"></p>
-          </div>
-          <div class="p-3.5 bg-amber-50 rounded-xl border border-amber-200 space-y-1">
-            <span class="text-[10px] font-bold text-amber-800 uppercase">Stage 3: Connected (Phone Call)</span>
-            <p class="text-xl font-black text-amber-800" x-text="getStageCount('connected')"></p>
-          </div>
-          <div class="p-3.5 bg-emerald-50 rounded-xl border border-emerald-200 space-y-1">
-            <span class="text-[10px] font-bold text-emerald-800 uppercase">Stage 4: Updated & Vaulted</span>
-            <p class="text-xl font-black text-emerald-800" x-text="getStageCount('updated')"></p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Follow-up Cards Pipeline Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <template x-for="item in filteredFollowups" :key="item.id">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4 relative overflow-hidden">
-            
-            <!-- Stage Status Header Banner -->
-            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div class="flex items-center space-x-2">
-                <span class="font-bold text-slate-900 text-sm" x-text="item.personName"></span>
-                <span class="text-xs font-mono text-slate-500" x-text="'(ID: ' + item.omang + ')'"></span>
-              </div>
-
-              <!-- Stage Badge -->
-              <template x-if="item.stage === 'not_contacted'">
-                <span class="bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-full border border-slate-300">
-                  Not Contacted
-                </span>
-              </template>
-              <template x-if="item.stage === 'reached'">
-                <span class="bg-sky-100 text-[#0084C9] text-[10px] font-bold px-2.5 py-1 rounded-full border border-sky-300">
-                  Reached (SMS/Email Sent)
-                </span>
-              </template>
-              <template x-if="item.stage === 'connected'">
-                <span class="bg-amber-100 text-amber-900 text-[10px] font-bold px-2.5 py-1 rounded-full border border-amber-300">
-                  Connected (Call Logged)
-                </span>
-              </template>
-              <template x-if="item.stage === 'updated'">
-                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-1 rounded-full border border-emerald-300 flex items-center gap-1">
-                  ✓ Renewal Completed
-                </span>
-              </template>
-            </div>
-
-            <!-- Document Details & Expiration -->
-            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs space-y-1.5">
-              <div class="flex justify-between items-center">
-                <span class="font-bold text-slate-800" x-text="item.docType"></span>
-                <span class="text-rose-600 font-bold" x-text="'Expires: ' + item.expiryDate"></span>
-              </div>
-              <p class="text-slate-500 text-[11px]" x-text="'Mobile: ' + item.phone + ' • Email: ' + item.email"></p>
-              <template x-if="item.reminderDate">
-                <p class="text-amber-800 text-[11px] font-bold">Scheduled Reminder Date: <span x-text="item.reminderDate"></span></p>
-              </template>
-            </div>
-
-            <!-- Touch Sequence Execution Controls -->
-            <div class="space-y-2">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Execute 3-Touch Action:</span>
-              
-              <div class="grid grid-cols-3 gap-2">
-                <!-- Touch 1 Button: SMS + Email -->
-                <button 
-                  @click="executeTouchOne(item)" 
-                  :disabled="item.stage === 'updated'"
-                  class="bg-sky-50 hover:bg-sky-100 text-[#0084C9] border border-sky-200 font-bold text-[11px] py-2 px-1 rounded-xl transition-colors flex items-center justify-center gap-1 disabled:opacity-40">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                  1. SMS + Email
-                </button>
-
-                <!-- Touch 2 Button: Log Phone Call -->
-                <button 
-                  @click="openPhoneCallModal(item)" 
-                  :disabled="item.stage === 'updated'"
-                  class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[11px] py-2 px-1 rounded-xl transition-colors flex items-center justify-center gap-1 disabled:opacity-40">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-                  2. Log Call
-                </button>
-
-                <!-- Touch 3 Button: Upload / Finalize -->
-                <button 
-                  @click="openFinalizeModal(item)" 
-                  class="bg-yellow-400 hover:bg-yellow-500 text-slate-900 border border-slate-900 font-bold text-[11px] py-2 px-1 rounded-xl transition-colors flex items-center justify-center gap-1 shadow-2xs">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                  3. Mark Updated
-                </button>
-              </div>
-            </div>
-
-            <!-- Notes & Audit Trail Section -->
-            <div class="pt-3 border-t border-slate-100 space-y-2">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Admin Audit & Activity Notes:</span>
-              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 max-h-28 overflow-y-auto space-y-1.5 text-[11px]">
-                <template x-for="(note, nIdx) in item.notes" :key="nIdx">
-                  <div class="text-slate-700 pb-1 border-b border-slate-200/60 last:border-none last:pb-0">
-                    <span class="font-bold text-slate-900" x-text="note.timestamp + ' • '"></span>
-                    <span x-text="note.text"></span>
-                  </div>
-                </template>
-              </div>
-            </div>
-
-          </div>
-        </template>
-      </div>
-
-    </div>
-
-
-    <!-- ================= 3. B2B WEB EXTENSION VIEW ================= -->
-    <div x-show="$store.view.current === 'b2b-extension'" class="max-w-xl mx-auto space-y-6" x-transition x-cloak>
-      
-      <div class="bg-white rounded-3xl border-2 border-slate-900 shadow-2xl overflow-hidden">
-        
-        <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
-          <div class="flex items-center space-x-2">
-            <div class="w-7 h-7 rounded-lg bg-yellow-400 text-slate-900 font-black flex items-center justify-center text-xs">P</div>
-            <span class="text-xs font-bold tracking-wider">PulaKYC Browser Extension Gateway</span>
-          </div>
-
-          <template x-if="agentSession.isLoggedIn">
-            <div class="flex items-center space-x-2">
-              <span class="text-xs text-yellow-400 font-bold" x-text="agentSession.agentName"></span>
-              <button @click="logoutAgent()" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700">Sign Out</button>
-            </div>
-          </template>
-        </div>
-
-        <div class="p-6">
-
-          <!-- SIGN-IN FORM -->
-          <template x-if="!agentSession.isLoggedIn">
-            <div class="space-y-4">
-              <div class="text-center space-y-1">
-                <h3 class="font-extrabold text-slate-900 text-lg">Corporate Agent Authentication</h3>
-                <p class="text-xs text-slate-500">Sign in with your organization credentials</p>
-              </div>
-
-              <div class="space-y-3">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Organization</label>
-                  <select x-model="agentLoginForm.org" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs font-bold focus:ring-2 focus:ring-yellow-400 focus:outline-none">
-                    <option value="First National Bank Botswana">First National Bank Botswana</option>
-                    <option value="Absa Bank Botswana">Absa Bank Botswana</option>
-                    <option value="Botswana Police Service">Botswana Police Service (Whitelisted)</option>
-                    <option value="Department of Immigration">Department of Immigration (Whitelisted)</option>
+                <div class="flex items-center gap-2">
+                  <select x-model="filterMonth" class="bg-slate-50 border border-slate-200 text-[11px] font-semibold rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
+                    <option value="08">August</option>
+                    <option value="09">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                  </select>
+                  <select x-model="filterYear" class="bg-slate-50 border border-slate-200 text-[11px] font-semibold rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
                   </select>
                 </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Agent Name</label>
-                  <input type="text" x-model="agentLoginForm.agentName" placeholder="e.g. Thabo Kgalemang" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-yellow-400 focus:outline-none">
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Agent Password</label>
-                  <input type="password" x-model="agentLoginForm.password" placeholder="••••••••" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-yellow-400 focus:outline-none">
-                </div>
-
-                <button @click="loginAgent()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-xs py-3.5 rounded-xl border border-slate-900 transition-all shadow-md">
-                  Authenticate Agent Gateway
-                </button>
-              </div>
-            </div>
-          </template>
-
-          <!-- AGENT QUERY INTERFACE -->
-          <template x-if="agentSession.isLoggedIn">
-            <div class="space-y-5">
-              
-              <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex justify-between items-center text-xs">
-                <div>
-                  <p class="font-extrabold text-slate-900 text-sm" x-text="agentSession.org"></p>
-                  <p class="text-slate-500 text-xs" x-text="'Agent: ' + agentSession.agentName"></p>
-                </div>
-                <span :class="agentSession.isWhitelisted ? 'bg-sky-100 text-[#0084C9]' : 'bg-yellow-100 text-slate-900'" class="text-[10px] font-bold px-2.5 py-1 rounded-full border">
-                  <span x-text="agentSession.isWhitelisted ? 'Whitelisted Authority' : 'Standard Bank Partner'"></span>
-                </span>
               </div>
 
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">National ID (Omang)</label>
-                  <input type="text" x-model="extSearchOmang" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-mono focus:ring-2 focus:ring-yellow-400 focus:outline-none">
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">Surname</label>
-                  <input type="text" x-model="extSearchSurname" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-yellow-400 focus:outline-none">
-                </div>
-              </div>
-
-              <button @click="executeExtensionPing()" class="w-full bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-xs py-3.5 rounded-xl border border-slate-900 shadow-md transition-all">
-                Execute Verification Ping (Fee: P0.50)
-              </button>
-
-              <div x-show="extQueryResult" class="pt-4 border-t border-slate-200 space-y-3">
-                <div class="flex justify-between items-center text-xs">
-                  <span class="font-bold text-slate-700">Response Status:</span>
-                  <span :class="extQueryResult?.success ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full" x-text="extQueryResult?.status"></span>
-                </div>
-
-                <template x-if="extQueryResult?.success">
-                  <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs font-mono space-y-1.5 text-slate-800">
-                    <p>Verified Name: <span class="font-bold text-slate-900" x-text="extQueryResult.data.name"></span></p>
-                    <p>Omang ID: <span x-text="extQueryResult.data.omang"></span></p>
-                    <p>License Status: <span class="text-emerald-700 font-bold" x-text="extQueryResult.data.dlStatus"></span></p>
-                    <div class="pt-2 border-t border-slate-200 text-[10px] text-slate-400 flex justify-between">
-                      <span>Agent: <span x-text="agentSession.agentName"></span></span>
-                      <span>Deduction: P0.50</span>
+              <div class="divide-y divide-slate-100 max-h-[420px] overflow-y-auto">
+                <template x-for="doc in filtered30DayDocs" :key="doc.id">
+                  <div @click="openFloatingCard('Document Expiry Details', 'single_doc', [doc])"
+                    class="px-5 py-3.5 hover:bg-slate-50 transition-colors cursor-pointer flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2">
+                        <span class="font-semibold text-slate-900 text-[13px]" x-text="doc.personName"></span>
+                        <span class="text-[11px] text-slate-400 font-mono-id" x-text="doc.omang"></span>
+                      </div>
+                      <p class="text-[11px] text-slate-500 mt-0.5">
+                        <span class="font-semibold text-slate-700" x-text="doc.docType"></span>
+                        &nbsp;·&nbsp; expires <span class="text-rose-600 font-semibold" x-text="doc.expiryDate"></span>
+                      </p>
                     </div>
+                    <span class="text-[10px] bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-mono-id shrink-0" x-text="doc.attachmentName"></span>
+                  </div>
+                </template>
+                <template x-if="filtered30DayDocs.length === 0">
+                  <div class="text-center py-12">
+                    <p class="text-xs font-semibold text-slate-400">No document expirations matching this period.</p>
                   </div>
                 </template>
               </div>
-
             </div>
-          </template>
 
-        </div>
-      </div>
-
-    </div>
-
-
-    <!-- ================= 4. CITIZEN & SYSTEM ADMIN DATA TABLE VIEW ================= -->
-    <div x-show="$store.view.current === 'admin-table'" class="space-y-6" x-transition x-cloak>
-      
-      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 space-y-4">
-        
-        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
-          <div>
-            <h2 class="font-extrabold text-slate-900 text-lg">System Admin Identity Vault</h2>
-            <p class="text-xs text-slate-500">Manage citizen records, search Omang IDs, and edit attachments</p>
+            <!-- Doc type breakdown -->
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-100">
+                <h2 class="font-bold text-slate-900 text-sm">Documents by Type</h2>
+                <p class="text-[11px] text-slate-500">Distribution across active vaults</p>
+              </div>
+              <div class="p-3 space-y-1">
+                <template x-for="(count, type) in getDocTypeBreakdown()" :key="type">
+                  <div @click="openFloatingCard('Document Category: ' + type, 'docs_by_type', getDocsByType(type))"
+                    class="px-3 py-2.5 hover:bg-slate-50 rounded-lg transition-colors cursor-pointer flex items-center justify-between">
+                    <div>
+                      <span class="font-semibold text-slate-800 text-[12px] block" x-text="type"></span>
+                      <span class="text-[10px] text-slate-400">Click to preview files</span>
+                    </div>
+                    <span class="bg-slate-100 text-slate-700 font-bold text-[11px] w-7 h-7 rounded-lg flex items-center justify-center" x-text="count"></span>
+                  </div>
+                </template>
+              </div>
+            </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3">
-            <div class="relative">
-              <input 
-                type="text" 
-                x-model="searchQuery" 
-                placeholder="Search name, Omang, doc..." 
-                class="bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3 py-2 text-xs focus:ring-2 focus:ring-yellow-400 focus:outline-none w-60">
-              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <!-- Org ping table -->
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100">
+              <h2 class="font-bold text-slate-900 text-sm">Verification Pings by Organization</h2>
+              <p class="text-[11px] text-slate-500">B2B extension query volume &amp; micro-transaction revenue (P0.50 / ping)</p>
+            </div>
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] tracking-wide font-bold">
+                <tr>
+                  <th class="px-5 py-3">Organization</th>
+                  <th class="px-5 py-3">Type</th>
+                  <th class="px-5 py-3">Total Pings</th>
+                  <th class="px-5 py-3">Revenue</th>
+                  <th class="px-5 py-3 text-right">Logs</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <template x-for="org in orgPingSummary" :key="org.name">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-5 py-3.5 font-semibold text-slate-900" x-text="org.name"></td>
+                    <td class="px-5 py-3.5">
+                      <span :class="org.type === 'Whitelisted' ? 'bg-[#37A6E8]/10 text-[#0C5AA6]' : 'bg-slate-100 text-slate-600'" class="text-[10px] font-bold px-2 py-0.5 rounded-md" x-text="org.type"></span>
+                    </td>
+                    <td class="px-5 py-3.5 font-bold text-slate-900" x-text="org.totalPings"></td>
+                    <td class="px-5 py-3.5 text-emerald-600 font-semibold" x-text="'P' + (org.totalPings * 0.50).toFixed(2)"></td>
+                    <td class="px-5 py-3.5 text-right">
+                      <button @click="openFloatingCard('Ping Audit Logs: ' + org.name, 'pings', org.pingLogs)" class="text-[#0C5AA6] font-bold text-[11px] hover:underline">View history →</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <!-- ================= 2. RENEWAL PIPELINE ================= -->
+        <div x-show="view === 'followup-pipeline'" x-cloak class="space-y-5">
+
+          <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 class="font-bold text-slate-900 text-sm">Renewal Follow-up Sequence</h2>
+                  <span class="bg-[#37A6E8]/10 text-[#0C5AA6] text-[10px] font-bold px-2 py-0.5 rounded-md">3-Touch Strategy</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">SMS / Email → Phone call logged → WhatsApp or portal upload verified</p>
+              </div>
+
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-[11px] font-semibold">
+                <button @click="pipelineStageFilter = 'all'" :class="pipelineStageFilter === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'" class="px-3 py-1.5 rounded-md transition-colors">All (<span x-text="followUpList.length"></span>)</button>
+                <button @click="pipelineStageFilter = 'not_contacted'" :class="pipelineStageFilter === 'not_contacted' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'" class="px-3 py-1.5 rounded-md transition-colors">Not Contacted</button>
+                <button @click="pipelineStageFilter = 'reached'" :class="pipelineStageFilter === 'reached' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'" class="px-3 py-1.5 rounded-md transition-colors">Reached</button>
+                <button @click="pipelineStageFilter = 'connected'" :class="pipelineStageFilter === 'connected' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'" class="px-3 py-1.5 rounded-md transition-colors">Connected</button>
+                <button @click="pipelineStageFilter = 'updated'" :class="pipelineStageFilter === 'updated' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'" class="px-3 py-1.5 rounded-md transition-colors">Updated</button>
+              </div>
             </div>
 
-            <select x-model="sortBy" class="bg-slate-50 border border-slate-300 rounded-xl p-2 text-xs font-bold focus:ring-2 focus:ring-yellow-400 focus:outline-none">
-              <option value="name_asc">Sort: Name (A-Z)</option>
-              <option value="name_desc">Sort: Name (Z-A)</option>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
+                <span class="text-[10px] font-bold text-slate-500 uppercase">Not Contacted</span>
+                <p class="text-lg font-extrabold text-slate-800" x-text="getStageCount('not_contacted')"></p>
+              </div>
+              <div class="p-3.5 bg-sky-50 rounded-lg border border-sky-100">
+                <span class="text-[10px] font-bold text-[#0C5AA6] uppercase">Reached</span>
+                <p class="text-lg font-extrabold text-[#0C5AA6]" x-text="getStageCount('reached')"></p>
+              </div>
+              <div class="p-3.5 bg-amber-50 rounded-lg border border-amber-100">
+                <span class="text-[10px] font-bold text-amber-700 uppercase">Connected</span>
+                <p class="text-lg font-extrabold text-amber-700" x-text="getStageCount('connected')"></p>
+              </div>
+              <div class="p-3.5 bg-emerald-50 rounded-lg border border-emerald-100">
+                <span class="text-[10px] font-bold text-emerald-700 uppercase">Updated</span>
+                <p class="text-lg font-extrabold text-emerald-700" x-text="getStageCount('updated')"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <template x-for="item in filteredFollowups" :key="item.id">
+              <div class="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
+
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-900 text-[13px]" x-text="item.personName"></span>
+                    <span class="text-[11px] font-mono-id text-slate-400" x-text="item.omang"></span>
+                  </div>
+                  <template x-if="item.stage === 'not_contacted'"><span class="bg-slate-100 text-slate-600 text-[10px] font-bold px-2.5 py-1 rounded-full">Not Contacted</span></template>
+                  <template x-if="item.stage === 'reached'"><span class="bg-sky-100 text-[#0C5AA6] text-[10px] font-bold px-2.5 py-1 rounded-full">Reached</span></template>
+                  <template x-if="item.stage === 'connected'"><span class="bg-amber-100 text-amber-800 text-[10px] font-bold px-2.5 py-1 rounded-full">Connected</span></template>
+                  <template x-if="item.stage === 'updated'"><span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2.5 py-1 rounded-full">✓ Completed</span></template>
+                </div>
+
+                <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-[11px] space-y-1.5">
+                  <div class="flex justify-between items-center">
+                    <span class="font-semibold text-slate-800" x-text="item.docType"></span>
+                    <span class="text-rose-600 font-bold" x-text="'Expires ' + item.expiryDate"></span>
+                  </div>
+                  <p class="text-slate-500" x-text="item.phone + ' · ' + item.email"></p>
+                  <template x-if="item.reminderDate">
+                    <p class="text-amber-700 font-semibold">Next reminder: <span x-text="item.reminderDate"></span></p>
+                  </template>
+                </div>
+
+                <div class="space-y-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Next action</span>
+                  <div class="grid grid-cols-3 gap-2">
+                    <button @click="executeTouchOne(item)" :disabled="item.stage === 'updated'"
+                      class="bg-sky-50 hover:bg-sky-100 text-[#0C5AA6] border border-sky-100 font-bold text-[11px] py-2 px-1 rounded-lg transition-colors flex items-center justify-center gap-1 disabled:opacity-40">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                      SMS + Email
+                    </button>
+                    <button @click="openPhoneCallModal(item)" :disabled="item.stage === 'updated'"
+                      class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-100 font-bold text-[11px] py-2 px-1 rounded-lg transition-colors flex items-center justify-center gap-1 disabled:opacity-40">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                      Log Call
+                    </button>
+                    <button @click="openFinalizeModal(item)"
+                      class="bg-[#0B1220] hover:bg-[#0F1729] text-white font-bold text-[11px] py-2 px-1 rounded-lg transition-colors flex items-center justify-center gap-1">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                      Mark Updated
+                    </button>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 space-y-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Activity</span>
+                  <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 max-h-28 overflow-y-auto space-y-1.5 text-[11px]">
+                    <template x-for="(note, nIdx) in item.notes" :key="nIdx">
+                      <div class="text-slate-600 pb-1.5 border-b border-slate-200/70 last:border-none last:pb-0">
+                        <span class="font-bold text-slate-800" x-text="note.timestamp + ' — '"></span>
+                        <span x-text="note.text"></span>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+
+        <!-- ================= 3. B2B EXTENSION ================= -->
+        <div x-show="view === 'b2b-extension'" x-cloak class="max-w-lg mx-auto">
+          <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+
+            <div class="bg-[#0B1220] text-white px-5 py-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded-md bg-[#37A6E8] text-white font-black flex items-center justify-center text-[10px]">P</div>
+                <span class="text-[11px] font-bold tracking-wide">Browser Extension Gateway</span>
+              </div>
+              <template x-if="agentSession.isLoggedIn">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-[#37A6E8] font-semibold" x-text="agentSession.agentName"></span>
+                  <button @click="logoutAgent()" class="text-[10px] bg-white/10 hover:bg-white/15 text-slate-300 px-2.5 py-1 rounded-md">Sign Out</button>
+                </div>
+              </template>
+            </div>
+
+            <div class="p-6">
+              <template x-if="!agentSession.isLoggedIn">
+                <div class="space-y-4">
+                  <div class="text-center space-y-1">
+                    <h3 class="font-bold text-slate-900 text-sm">Corporate Agent Authentication</h3>
+                    <p class="text-[11px] text-slate-500">Sign in with your organization credentials</p>
+                  </div>
+                  <div class="space-y-3">
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-600 mb-1">Organization</label>
+                      <select x-model="agentLoginForm.org" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs font-semibold focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
+                        <option value="First National Bank Botswana">First National Bank Botswana</option>
+                        <option value="Absa Bank Botswana">Absa Bank Botswana</option>
+                        <option value="Botswana Police Service">Botswana Police Service (Whitelisted)</option>
+                        <option value="Department of Immigration">Department of Immigration (Whitelisted)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-600 mb-1">Agent Name</label>
+                      <input type="text" x-model="agentLoginForm.agentName" placeholder="e.g. Thabo Kgalemang" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-600 mb-1">Agent Password</label>
+                      <input type="password" x-model="agentLoginForm.password" placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
+                    </div>
+                    <button @click="loginAgent()" class="w-full bg-[#0B1220] hover:bg-[#0F1729] text-white font-bold text-xs py-3 rounded-lg transition-colors">
+                      Authenticate Agent Gateway
+                    </button>
+                  </div>
+                </div>
+              </template>
+
+              <template x-if="agentSession.isLoggedIn">
+                <div class="space-y-5">
+                  <div class="p-4 bg-slate-50 rounded-lg border border-slate-200 flex justify-between items-center text-xs">
+                    <div>
+                      <p class="font-bold text-slate-900" x-text="agentSession.org"></p>
+                      <p class="text-slate-500 text-[11px]" x-text="'Agent: ' + agentSession.agentName"></p>
+                    </div>
+                    <span :class="agentSession.isWhitelisted ? 'bg-sky-100 text-[#0C5AA6]' : 'bg-slate-100 text-slate-700'" class="text-[10px] font-bold px-2.5 py-1 rounded-full">
+                      <span x-text="agentSession.isWhitelisted ? 'Whitelisted Authority' : 'Standard Bank Partner'"></span>
+                    </span>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-600 mb-1">National ID (Omang)</label>
+                      <input type="text" x-model="extSearchOmang" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs font-mono-id focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
+                    </div>
+                    <div>
+                      <label class="block text-[11px] font-bold text-slate-600 mb-1">Surname</label>
+                      <input type="text" x-model="extSearchSurname" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
+                    </div>
+                  </div>
+
+                  <button @click="executeExtensionPing()" class="w-full bg-[#37A6E8] hover:bg-[#2C93D1] text-white font-bold text-xs py-3 rounded-lg transition-colors">
+                    Execute Verification Ping (Fee: P0.50)
+                  </button>
+
+                  <div x-show="extQueryResult" class="pt-4 border-t border-slate-200 space-y-3">
+                    <div class="flex justify-between items-center text-xs">
+                      <span class="font-bold text-slate-600">Response Status</span>
+                      <span :class="extQueryResult?.success ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full" x-text="extQueryResult?.status"></span>
+                    </div>
+                    <template x-if="extQueryResult?.success">
+                      <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs font-mono-id space-y-1.5 text-slate-700">
+                        <p>Verified Name: <span class="font-bold text-slate-900" x-text="extQueryResult.data.name"></span></p>
+                        <p>Omang ID: <span x-text="extQueryResult.data.omang"></span></p>
+                        <p>License Status: <span class="text-emerald-700 font-bold" x-text="extQueryResult.data.dlStatus"></span></p>
+                        <div class="pt-2 border-t border-slate-200 text-[10px] text-slate-400 flex justify-between font-sans">
+                          <span>Agent: <span x-text="agentSession.agentName"></span></span>
+                          <span>Deduction: P0.50</span>
+                        </div>
+                      </div>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ================= 4. IDENTITY VAULT ================= -->
+        <div x-show="view === 'admin-table'" x-cloak class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+
+          <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 border-b border-slate-100">
+            <div>
+              <h2 class="font-bold text-slate-900 text-sm">System Admin Identity Vault</h2>
+              <p class="text-[11px] text-slate-500">Manage citizen records, search Omang IDs, edit attachments</p>
+            </div>
+            <select x-model="sortBy" class="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-[11px] font-semibold focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
+              <option value="name_asc">Sort: Name (A–Z)</option>
+              <option value="name_desc">Sort: Name (Z–A)</option>
               <option value="expiry_urgent">Sort: Nearest Expiry</option>
             </select>
-
-            <button @click="openUploadModal()" class="bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-xs px-4 py-2 rounded-xl border border-slate-900 transition-colors flex items-center gap-1.5 shadow-2xs">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-              + Upload Attachment
-            </button>
           </div>
-        </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 border-y border-slate-200 text-slate-600 uppercase text-[10px] tracking-wider font-bold">
-              <tr>
-                <th class="p-3.5">Citizen Name</th>
-                <th class="p-3.5">Omang / ID</th>
-                <th class="p-3.5">Managed Document</th>
-                <th class="p-3.5">Expiry Date</th>
-                <th class="p-3.5">Prepaid Balance</th>
-                <th class="p-3.5">Attachment</th>
-                <th class="p-3.5 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              <template x-for="item in filteredAndSortedPeople" :key="item.id">
-                <tr class="hover:bg-yellow-50/40 transition-colors">
-                  <td class="p-3.5 font-bold text-slate-900" x-text="item.personName"></td>
-                  <td class="p-3.5 font-mono text-slate-600" x-text="item.omang"></td>
-                  <td class="p-3.5 font-medium text-slate-800" x-text="item.docType"></td>
-                  <td class="p-3.5">
-                    <span :class="isExpiringSoon(item.expiryDate) ? 'text-rose-600 font-bold bg-rose-50 px-2 py-0.5 rounded' : 'text-slate-700'" x-text="item.expiryDate"></span>
-                  </td>
-                  <td class="p-3.5 font-mono font-bold text-slate-900" x-text="'P' + item.walletBalance.toFixed(2)"></td>
-                  <td class="p-3.5">
-                    <span class="inline-flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 text-[11px]">
-                      <svg class="w-3.5 h-3.5 text-[#0084C9]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                      <span x-text="item.attachmentName"></span>
-                    </span>
-                  </td>
-                  <td class="p-3.5 text-right space-x-1">
-                    <button @click="editAttachment(item)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-3 py-1 rounded-lg border border-slate-300">
-                      Edit
-                    </button>
-                  </td>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-y border-slate-100 text-slate-500 uppercase text-[10px] tracking-wide font-bold">
+                <tr>
+                  <th class="px-5 py-3">Citizen Name</th>
+                  <th class="px-5 py-3">Omang / ID</th>
+                  <th class="px-5 py-3">Managed Document</th>
+                  <th class="px-5 py-3">Expiry Date</th>
+                  <th class="px-5 py-3">Prepaid Balance</th>
+                  <th class="px-5 py-3">Attachment</th>
+                  <th class="px-5 py-3 text-right">Actions</th>
                 </tr>
-              </template>
-            </tbody>
-          </table>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <template x-for="item in filteredAndSortedPeople" :key="item.id">
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-5 py-3.5 font-bold text-slate-900" x-text="item.personName"></td>
+                    <td class="px-5 py-3.5 font-mono-id text-slate-500" x-text="item.omang"></td>
+                    <td class="px-5 py-3.5 font-medium text-slate-700" x-text="item.docType"></td>
+                    <td class="px-5 py-3.5">
+                      <span :class="isExpiringSoon(item.expiryDate) ? 'text-rose-600 font-bold bg-rose-50 px-2 py-0.5 rounded-md' : 'text-slate-600'" x-text="item.expiryDate"></span>
+                    </td>
+                    <td class="px-5 py-3.5 font-mono-id font-bold text-slate-900" x-text="'P' + item.walletBalance.toFixed(2)"></td>
+                    <td class="px-5 py-3.5">
+                      <span class="inline-flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-md text-[11px] font-mono-id text-slate-600">
+                        <svg class="w-3.5 h-3.5 text-[#37A6E8]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        <span x-text="item.attachmentName"></span>
+                      </span>
+                    </td>
+                    <td class="px-5 py-3.5 text-right">
+                      <button @click="editAttachment(item)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-md transition-colors">Edit</button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
         </div>
 
-      </div>
-
+      </main>
     </div>
 
 
-    <!-- ================= MODAL 1: PHONE CALL LOGGING (TOUCH 2) ================= -->
-    <div x-show="callModal.isOpen" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" x-cloak>
-      <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 border-2 border-slate-900 shadow-2xl">
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
-            📞
+    <!-- ============= MODAL: PHONE CALL LOGGING ============= -->
+    <div x-show="callModal.isOpen" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" x-cloak>
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+            <svg class="w-4.5 h-4.5" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
           </div>
           <div>
-            <h3 class="font-extrabold text-slate-900 text-base">Log Mobile Call Outcome</h3>
-            <p class="text-xs text-slate-500" x-text="callModal.item?.personName + ' (' + callModal.item?.phone + ')'"></p>
+            <h3 class="font-bold text-slate-900 text-sm">Log Mobile Call Outcome</h3>
+            <p class="text-[11px] text-slate-500" x-text="callModal.item?.personName + ' · ' + callModal.item?.phone"></p>
           </div>
         </div>
-
         <div class="space-y-3 text-xs">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Call Notes & Citizen Response</label>
-            <textarea x-model="callModal.notes" rows="3" placeholder="e.g. Spoke to citizen. Confirmed they will renew at Omang office on Thursday and send via WhatsApp..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 focus:ring-2 focus:ring-yellow-400 focus:outline-none"></textarea>
+            <label class="block font-bold text-slate-600 mb-1">Call Notes &amp; Citizen Response</label>
+            <textarea x-model="callModal.notes" rows="3" placeholder="e.g. Spoke to citizen. Confirmed they will renew at Omang office on Thursday and send via WhatsApp…" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none"></textarea>
           </div>
-
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Set Next Follow-up Reminder Date</label>
-            <input type="date" x-model="callModal.reminderDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+            <label class="block font-bold text-slate-600 mb-1">Next Follow-up Reminder Date</label>
+            <input type="date" x-model="callModal.reminderDate" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
           </div>
         </div>
-
-        <div class="grid grid-cols-2 gap-2 pt-2">
-          <button @click="callModal.isOpen = false" class="bg-slate-100 text-slate-700 font-bold text-xs py-3 rounded-xl border border-slate-300">
-            Cancel
-          </button>
-          <button @click="savePhoneCallLog()" class="bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-xs py-3 rounded-xl border border-slate-900">
-            Save & Move to 'Connected'
-          </button>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button @click="callModal.isOpen = false" class="bg-slate-100 text-slate-600 font-bold text-xs py-3 rounded-lg hover:bg-slate-200 transition-colors">Cancel</button>
+          <button @click="savePhoneCallLog()" class="bg-[#0B1220] hover:bg-[#0F1729] text-white font-bold text-xs py-3 rounded-lg transition-colors">Save &amp; Mark Connected</button>
         </div>
       </div>
     </div>
 
-
-    <!-- ================= MODAL 2: FINALIZE & MARK UPDATED (TOUCH 3) ================= -->
-    <div x-show="finalizeModal.isOpen" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" x-cloak>
-      <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 border-2 border-slate-900 shadow-2xl">
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold">
-            ✓
+    <!-- ============= MODAL: FINALIZE ============= -->
+    <div x-show="finalizeModal.isOpen" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" x-cloak>
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <svg class="w-4.5 h-4.5" width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
           </div>
           <div>
-            <h3 class="font-extrabold text-slate-900 text-base">Verify Renewed Document</h3>
-            <p class="text-xs text-slate-500" x-text="finalizeModal.item?.personName"></p>
+            <h3 class="font-bold text-slate-900 text-sm">Verify Renewed Document</h3>
+            <p class="text-[11px] text-slate-500" x-text="finalizeModal.item?.personName"></p>
           </div>
         </div>
-
         <div class="space-y-3 text-xs">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Receipt Channel</label>
-            <select x-model="finalizeModal.channel" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-bold focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+            <label class="block font-bold text-slate-600 mb-1">Receipt Channel</label>
+            <select x-model="finalizeModal.channel" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-semibold focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
               <option value="WhatsApp Upload">Received via WhatsApp Chat</option>
               <option value="Direct System Upload">Direct Citizen Web Portal Upload</option>
             </select>
           </div>
-
           <div>
-            <label class="block font-bold text-slate-700 mb-1">New Attachment File Name</label>
-            <input type="text" x-model="finalizeModal.attachmentName" placeholder="e.g. renewed_omang_2026.pdf" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+            <label class="block font-bold text-slate-600 mb-1">New Attachment File Name</label>
+            <input type="text" x-model="finalizeModal.attachmentName" placeholder="e.g. renewed_omang_2026.pdf" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-mono-id focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
           </div>
-
           <div>
-            <label class="block font-bold text-slate-700 mb-1">New Expiry Date</label>
-            <input type="date" x-model="finalizeModal.newExpiryDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+            <label class="block font-bold text-slate-600 mb-1">New Expiry Date</label>
+            <input type="date" x-model="finalizeModal.newExpiryDate" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
           </div>
         </div>
-
-        <div class="grid grid-cols-2 gap-2 pt-2">
-          <button @click="finalizeModal.isOpen = false" class="bg-slate-100 text-slate-700 font-bold text-xs py-3 rounded-xl border border-slate-300">
-            Cancel
-          </button>
-          <button @click="saveFinalizedDocument()" class="bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-xs py-3 rounded-xl border border-slate-900">
-            Confirm & Vault Document
-          </button>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button @click="finalizeModal.isOpen = false" class="bg-slate-100 text-slate-600 font-bold text-xs py-3 rounded-lg hover:bg-slate-200 transition-colors">Cancel</button>
+          <button @click="saveFinalizedDocument()" class="bg-[#0B1220] hover:bg-[#0F1729] text-white font-bold text-xs py-3 rounded-lg transition-colors">Confirm &amp; Vault Document</button>
         </div>
       </div>
     </div>
 
-
-    <!-- ================= FLOATING CARD / MODAL SYSTEM (Reports) ================= -->
-    <div x-show="floatingCard.isOpen" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" x-cloak x-transition>
-      <div class="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4 border-2 border-slate-900 shadow-2xl max-h-[85vh] flex flex-col">
-        
-        <div class="flex justify-between items-center pb-3 border-b border-slate-200">
+    <!-- ============= FLOATING REPORT MODAL ============= -->
+    <div x-show="floatingCard.isOpen" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" x-cloak x-transition>
+      <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
+        <div class="flex justify-between items-center pb-3 border-b border-slate-100">
           <div>
-            <h3 class="font-extrabold text-slate-900 text-lg" x-text="floatingCard.title"></h3>
-            <p class="text-xs text-slate-500">Record details and attached file verification</p>
+            <h3 class="font-bold text-slate-900 text-sm" x-text="floatingCard.title"></h3>
+            <p class="text-[11px] text-slate-500">Record details and attached file verification</p>
           </div>
-          <button @click="floatingCard.isOpen = false" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+          <button @click="floatingCard.isOpen = false" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
 
-        <div class="overflow-y-auto flex-grow space-y-3 pr-1">
+        <div class="overflow-y-auto flex-grow space-y-2.5 pr-1">
           <template x-if="floatingCard.type === 'docs' || floatingCard.type === 'docs_by_type' || floatingCard.type === 'single_doc'">
-            <div class="space-y-3">
+            <div class="space-y-2.5">
               <template x-for="item in floatingCard.data" :key="item.id">
-                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
                   <div class="flex justify-between items-start">
                     <div>
-                      <p class="font-bold text-slate-900 text-sm" x-text="item.personName"></p>
-                      <p class="text-xs text-slate-500">Omang: <span class="font-mono text-slate-800" x-text="item.omang"></span></p>
+                      <p class="font-bold text-slate-900 text-[13px]" x-text="item.personName"></p>
+                      <p class="text-[11px] text-slate-500">Omang: <span class="font-mono-id text-slate-700" x-text="item.omang"></span></p>
                     </div>
-                    <span class="bg-yellow-400 text-slate-900 font-bold text-[10px] px-2.5 py-0.5 rounded-full border border-slate-900" x-text="item.docType"></span>
+                    <span class="bg-slate-900 text-white font-bold text-[10px] px-2.5 py-1 rounded-full" x-text="item.docType"></span>
                   </div>
-
-                  <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-200/80">
-                    <span class="text-slate-600">Expiry Date: <span class="font-bold text-slate-900" x-text="item.expiryDate"></span></span>
-                    <span class="text-[#0084C9] font-bold flex items-center gap-1 cursor-pointer" @click="alert('Previewing attachment: ' + item.attachmentName)">
+                  <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-200">
+                    <span class="text-slate-500">Expiry: <span class="font-bold text-slate-900" x-text="item.expiryDate"></span></span>
+                    <span class="text-[#0C5AA6] font-bold flex items-center gap-1 cursor-pointer" @click="alert('Previewing attachment: ' + item.attachmentName)">
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                       <span x-text="item.attachmentName"></span>
                     </span>
@@ -714,12 +661,12 @@
           <template x-if="floatingCard.type === 'people'">
             <div class="space-y-2">
               <template x-for="p in floatingCard.data" :key="p.id">
-                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center text-xs">
+                <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200 flex justify-between items-center text-xs">
                   <div>
                     <p class="font-bold text-slate-900" x-text="p.personName"></p>
-                    <p class="text-slate-500 font-mono" x-text="'ID: ' + p.omang"></p>
+                    <p class="text-slate-500 font-mono-id" x-text="'ID: ' + p.omang"></p>
                   </div>
-                  <span class="font-mono font-bold text-slate-900" x-text="'Prepaid Balance: P' + p.walletBalance.toFixed(2)"></span>
+                  <span class="font-mono-id font-bold text-slate-900" x-text="'P' + p.walletBalance.toFixed(2)"></span>
                 </div>
               </template>
             </div>
@@ -728,12 +675,12 @@
           <template x-if="floatingCard.type === 'failed'">
             <div class="space-y-2">
               <template x-for="f in floatingCard.data" :key="f.id">
-                <div class="p-3.5 bg-rose-50/60 rounded-xl border border-rose-200 space-y-1 text-xs">
+                <div class="p-3.5 bg-rose-50/70 rounded-lg border border-rose-100 space-y-1 text-xs">
                   <div class="flex justify-between items-center font-bold text-slate-900">
                     <span x-text="f.personName + ' (' + f.omang + ')'"></span>
                     <span class="text-rose-600 text-[10px]" x-text="f.timestamp"></span>
                   </div>
-                  <p class="text-slate-600">Requester: <span class="font-bold" x-text="f.requester"></span> | Doc: <span x-text="f.docType"></span></p>
+                  <p class="text-slate-600">Requester: <span class="font-bold" x-text="f.requester"></span> · Doc: <span x-text="f.docType"></span></p>
                   <p class="text-rose-700 font-medium text-[11px]" x-text="'Reason: ' + f.reason"></p>
                 </div>
               </template>
@@ -743,47 +690,40 @@
           <template x-if="floatingCard.type === 'pings'">
             <div class="space-y-2">
               <template x-for="log in floatingCard.data" :key="log.id">
-                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center text-xs">
+                <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200 flex justify-between items-center text-xs">
                   <div>
-                    <p class="font-bold text-slate-900" x-text="log.personName + ' (ID: ' + log.omang + ')'"></p>
-                    <p class="text-slate-500 text-[11px]" x-text="'Agent: ' + log.agent + ' • ' + log.timestamp"></p>
+                    <p class="font-bold text-slate-900" x-text="log.personName + ' (' + log.omang + ')'"></p>
+                    <p class="text-slate-500 text-[11px]" x-text="'Agent: ' + log.agent + ' · ' + log.timestamp"></p>
                   </div>
-                  <span class="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded text-[10px]" x-text="log.status"></span>
+                  <span class="bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-md text-[10px]" x-text="log.status"></span>
                 </div>
               </template>
             </div>
           </template>
         </div>
 
-        <div class="pt-3 border-t border-slate-200 text-right">
-          <button @click="floatingCard.isOpen = false" class="bg-slate-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl">
-            Close Details
-          </button>
+        <div class="pt-3 border-t border-slate-100 text-right">
+          <button @click="floatingCard.isOpen = false" class="bg-[#0B1220] text-white font-bold text-xs px-5 py-2.5 rounded-lg hover:bg-[#0F1729] transition-colors">Close</button>
         </div>
-
       </div>
     </div>
 
-
-    <!-- ================= SYSTEM ADMIN UPLOAD MODAL ================= -->
-    <div x-show="uploadModal.isOpen" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" x-cloak>
-      <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 border-2 border-slate-900 shadow-2xl">
-        <h3 class="font-extrabold text-slate-900 text-lg" x-text="uploadModal.isEdit ? 'Edit Document Attachment' : 'Upload New Document Attachment'"></h3>
-
+    <!-- ============= MODAL: UPLOAD / EDIT ATTACHMENT ============= -->
+    <div x-show="uploadModal.isOpen" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" x-cloak>
+      <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+        <h3 class="font-bold text-slate-900 text-sm" x-text="uploadModal.isEdit ? 'Edit Document Attachment' : 'Upload New Document Attachment'"></h3>
         <div class="space-y-3 text-xs">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Citizen Name</label>
-            <input type="text" x-model="uploadModal.form.personName" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+            <label class="block font-bold text-slate-600 mb-1">Citizen Name</label>
+            <input type="text" x-model="uploadModal.form.personName" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
           </div>
-
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Omang ID</label>
-            <input type="text" x-model="uploadModal.form.omang" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+            <label class="block font-bold text-slate-600 mb-1">Omang ID</label>
+            <input type="text" x-model="uploadModal.form.omang" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-mono-id focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
           </div>
-
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Document Type</label>
-            <select x-model="uploadModal.form.docType" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+            <label class="block font-bold text-slate-600 mb-1">Document Type</label>
+            <select x-model="uploadModal.form.docType" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
               <option value="National ID (Omang)">National ID (Omang)</option>
               <option value="Driver's License">Driver's License</option>
               <option value="Passport">Passport</option>
@@ -791,49 +731,34 @@
               <option value="Tractor Vehicle License">Tractor Vehicle License</option>
             </select>
           </div>
-
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Expiry Date</label>
-            <input type="date" x-model="uploadModal.form.expiryDate" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+            <label class="block font-bold text-slate-600 mb-1">Expiry Date</label>
+            <input type="date" x-model="uploadModal.form.expiryDate" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
           </div>
-
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Attachment File Name</label>
-            <input type="text" x-model="uploadModal.form.attachmentName" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 font-mono focus:ring-2 focus:ring-yellow-400 focus:outline-none">
+            <label class="block font-bold text-slate-600 mb-1">Attachment File Name</label>
+            <input type="text" x-model="uploadModal.form.attachmentName" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 font-mono-id focus:ring-2 focus:ring-[#37A6E8]/40 focus:outline-none">
           </div>
         </div>
-
-        <div class="grid grid-cols-2 gap-2 pt-2">
-          <button @click="uploadModal.isOpen = false" class="bg-slate-100 text-slate-700 font-bold text-xs py-3 rounded-xl border border-slate-300">
-            Cancel
-          </button>
-          <button @click="saveUploadModal()" class="bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-xs py-3 rounded-xl border border-slate-900">
-            Save Attachment Record
-          </button>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button @click="uploadModal.isOpen = false" class="bg-slate-100 text-slate-600 font-bold text-xs py-3 rounded-lg hover:bg-slate-200 transition-colors">Cancel</button>
+          <button @click="saveUploadModal()" class="bg-[#0B1220] hover:bg-[#0F1729] text-white font-bold text-xs py-3 rounded-lg transition-colors">Save Attachment Record</button>
         </div>
       </div>
     </div>
 
-  </main>
+  </div>
 
   <script>
-    document.addEventListener('alpine:init', () => {
-      Alpine.store('view', { current: 'corp-dashboard' });
-    });
-
-    document.addEventListener('switch-tab', (e) => {
-      Alpine.store('view').current = e.detail;
-    });
-
     function pulaKYCApp() {
       return {
+        view: 'corp-dashboard',
         filterMonth: '09',
         filterYear: '2026',
         searchQuery: '',
         sortBy: 'expiry_urgent',
         pipelineStageFilter: 'all',
 
-        // B2B Extension Agent Session State
         agentSession: {
           isLoggedIn: true,
           org: 'First National Bank Botswana',
@@ -849,13 +774,11 @@
         extSearchSurname: 'Motswagole',
         extQueryResult: null,
 
-        // Modals State
         floatingCard: { isOpen: false, title: '', type: '', data: [] },
         uploadModal: { isOpen: false, isEdit: false, form: {} },
         callModal: { isOpen: false, item: null, notes: '', reminderDate: '' },
         finalizeModal: { isOpen: false, item: null, channel: 'WhatsApp Upload', attachmentName: '', newExpiryDate: '2027-09-01' },
 
-        // Master Dataset with Botswana Citizens & Managed Documents
         peopleList: [
           { id: '1', personName: 'Kagiso Motswagole', omang: '928311214', docType: "Driver's License", expiryDate: '2026-09-10', attachmentName: 'dl_kagiso.pdf', walletBalance: 45.50 },
           { id: '2', personName: 'Neo Kgosi', omang: '837291012', docType: 'National ID (Omang)', expiryDate: '2026-09-28', attachmentName: 'omang_neo.pdf', walletBalance: 120.00 },
@@ -865,61 +788,36 @@
           { id: '6', personName: 'Onalethata Phiri', omang: '482910394', docType: "Driver's License", expiryDate: '2027-02-14', attachmentName: 'dl_onalethata.pdf', walletBalance: 95.00 }
         ],
 
-        // CRM Follow-up Sequence Pipeline List
         followUpList: [
           {
-            id: 'f_1',
-            personName: 'Kagiso Motswagole',
-            omang: '928311214',
-            phone: '+267 71 234 567',
-            email: 'k.motswagole@gov.bw',
-            docType: "Driver's License",
-            expiryDate: '2026-09-10',
-            stage: 'not_contacted', // 'not_contacted', 'reached', 'connected', 'updated'
-            reminderDate: '',
-            notes: [
-              { timestamp: '2026-08-19 08:00', text: 'Expiration alert generated by system.' }
-            ]
+            id: 'f_1', personName: 'Kagiso Motswagole', omang: '928311214',
+            phone: '+267 71 234 567', email: 'k.motswagole@gov.bw',
+            docType: "Driver's License", expiryDate: '2026-09-10',
+            stage: 'not_contacted', reminderDate: '',
+            notes: [{ timestamp: '2026-08-19 08:00', text: 'Expiration alert generated by system.' }]
           },
           {
-            id: 'f_2',
-            personName: 'Lorato Sebina',
-            omang: '610293847',
-            phone: '+267 72 998 112',
-            email: 'l.sebina@tnmobile.bw',
-            docType: 'Tractor Vehicle License',
-            expiryDate: '2026-09-05',
-            stage: 'reached',
-            reminderDate: '',
-            notes: [
-              { timestamp: '2026-08-18 10:15', text: 'Automated SMS & Email notification sent from platform.' }
-            ]
+            id: 'f_2', personName: 'Lorato Sebina', omang: '610293847',
+            phone: '+267 72 998 112', email: 'l.sebina@tnmobile.bw',
+            docType: 'Tractor Vehicle License', expiryDate: '2026-09-05',
+            stage: 'reached', reminderDate: '',
+            notes: [{ timestamp: '2026-08-18 10:15', text: 'Automated SMS & Email notification sent from platform.' }]
           },
           {
-            id: 'f_3',
-            personName: 'Tebogo Molefe',
-            omang: '593029182',
-            phone: '+267 73 445 120',
-            email: 't.molefe@health.gov.bw',
-            docType: 'Nurses Practicing License',
-            expiryDate: '2026-08-30',
-            stage: 'connected',
-            reminderDate: '2026-08-25',
+            id: 'f_3', personName: 'Tebogo Molefe', omang: '593029182',
+            phone: '+267 73 445 120', email: 't.molefe@health.gov.bw',
+            docType: 'Nurses Practicing License', expiryDate: '2026-08-30',
+            stage: 'connected', reminderDate: '2026-08-25',
             notes: [
               { timestamp: '2026-08-18 14:00', text: 'Automated SMS sent.' },
               { timestamp: '2026-08-19 09:30', text: 'Call logged: Citizen acknowledged. Promised to scan and send updated license via WhatsApp by 25th August.' }
             ]
           },
           {
-            id: 'f_4',
-            personName: 'Neo Kgosi',
-            omang: '837291012',
-            phone: '+267 74 112 009',
-            email: 'n.kgosi@btc.bw',
-            docType: 'National ID (Omang)',
-            expiryDate: '2026-09-28',
-            stage: 'updated',
-            reminderDate: '',
+            id: 'f_4', personName: 'Neo Kgosi', omang: '837291012',
+            phone: '+267 74 112 009', email: 'n.kgosi@btc.bw',
+            docType: 'National ID (Omang)', expiryDate: '2026-09-28',
+            stage: 'updated', reminderDate: '',
             notes: [
               { timestamp: '2026-08-17 11:00', text: 'Touch 1 SMS sent.' },
               { timestamp: '2026-08-18 16:20', text: 'Document scan received via WhatsApp chat and uploaded to vault.' }
@@ -927,68 +825,67 @@
           }
         ],
 
-        // Failed Approvals Log
         failedApprovals: [
           { id: 'f1', personName: 'Kagiso Motswagole', omang: '928311214', requester: 'Absa Bank', docType: 'Passport', reason: 'User declined push authorization', timestamp: '2026-08-18 10:14' },
           { id: 'f2', personName: 'Lesego Tau', omang: '712938415', requester: 'First National Bank', docType: 'Omang', reason: 'Insufficient prepaid wallet balance (< P0.50)', timestamp: '2026-08-17 14:22' },
           { id: 'f3', personName: 'Tebogo Molefe', omang: '593029182', requester: 'Stanbic Bank', docType: 'Nurses License', reason: 'Authorization timed out (120s limit)', timestamp: '2026-08-15 09:05' }
         ],
 
-        // Pings Breakdown by Organization
         orgPingSummary: [
           {
-            name: 'First National Bank',
-            type: 'Commercial',
-            totalPings: 142,
+            name: 'First National Bank', type: 'Commercial', totalPings: 142,
             pingLogs: [
               { id: 'pl1', personName: 'Kagiso Motswagole', omang: '928311214', agent: 'Thabo Kgalemang', timestamp: '2026-08-18 11:02', status: 'Approved' },
               { id: 'pl2', personName: 'Neo Kgosi', omang: '837291012', agent: 'Thabo Kgalemang', timestamp: '2026-08-18 09:40', status: 'Approved' }
             ]
           },
           {
-            name: 'Absa Bank Botswana',
-            type: 'Commercial',
-            totalPings: 98,
-            pingLogs: [
-              { id: 'pl3', personName: 'Lorato Sebina', omang: '610293847', agent: 'Naledi Sethora', timestamp: '2026-08-17 16:15', status: 'Approved' }
-            ]
+            name: 'Absa Bank Botswana', type: 'Commercial', totalPings: 98,
+            pingLogs: [{ id: 'pl3', personName: 'Lorato Sebina', omang: '610293847', agent: 'Naledi Sethora', timestamp: '2026-08-17 16:15', status: 'Approved' }]
           },
           {
-            name: 'Botswana Police Service',
-            type: 'Whitelisted',
-            totalPings: 215,
+            name: 'Botswana Police Service', type: 'Whitelisted', totalPings: 215,
             pingLogs: [
               { id: 'pl4', personName: 'Kagiso Motswagole', omang: '928311214', agent: 'Officer Pitso', timestamp: '2026-08-18 08:12', status: 'Auto-Verified' },
               { id: 'pl5', personName: 'Lesego Tau', omang: '712938415', agent: 'Officer Pitso', timestamp: '2026-08-16 19:30', status: 'Auto-Verified' }
             ]
           },
           {
-            name: 'Department of Immigration',
-            type: 'Whitelisted',
-            totalPings: 180,
-            pingLogs: [
-              { id: 'pl6', personName: 'Neo Kgosi', omang: '837291012', agent: 'Officer Khama', timestamp: '2026-08-15 12:00', status: 'Auto-Verified' }
-            ]
+            name: 'Department of Immigration', type: 'Whitelisted', totalPings: 180,
+            pingLogs: [{ id: 'pl6', personName: 'Neo Kgosi', omang: '837291012', agent: 'Officer Khama', timestamp: '2026-08-15 12:00', status: 'Auto-Verified' }]
           }
         ],
 
         init() {},
 
-        // CRM Follow-up Pipeline Logic & Actions
+        pageTitle() {
+          return {
+            'corp-dashboard': 'Dashboard',
+            'followup-pipeline': 'Renewal Pipeline',
+            'b2b-extension': 'B2B Extension',
+            'admin-table': 'Identity Vault'
+          }[this.view];
+        },
+        pageSubtitle() {
+          return {
+            'corp-dashboard': 'Overview of citizen records, renewals and B2B activity',
+            'followup-pipeline': 'Track outreach through the 3-touch renewal sequence',
+            'b2b-extension': 'Corporate agent identity verification gateway',
+            'admin-table': 'Search, sort and manage citizen document records'
+          }[this.view];
+        },
+
         get filteredFollowups() {
           if (this.pipelineStageFilter === 'all') return this.followUpList;
           return this.followUpList.filter(item => item.stage === this.pipelineStageFilter);
         },
-
         getPendingFollowupsCount() {
           return this.followUpList.filter(item => item.stage !== 'updated').length;
         },
-
         getStageCount(stageName) {
           return this.followUpList.filter(item => item.stage === stageName).length;
         },
 
-        // Touch 1 Execution: SMS + Email (Moves stage automatically to 'reached')
         executeTouchOne(item) {
           item.stage = 'reached';
           item.notes.unshift({
@@ -998,19 +895,14 @@
           alert(`Touch 1 Executed!\nSMS and Email alerts dispatched to ${item.personName}.\nStage automatically moved to 'Reached'.`);
         },
 
-        // Touch 2 Modal Trigger: Phone Call
         openPhoneCallModal(item) {
           this.callModal.item = item;
           this.callModal.notes = '';
           this.callModal.reminderDate = '2026-08-26';
           this.callModal.isOpen = true;
         },
-
         savePhoneCallLog() {
-          if (!this.callModal.notes) {
-            alert('Please enter call outcome notes.');
-            return;
-          }
+          if (!this.callModal.notes) { alert('Please enter call outcome notes.'); return; }
           const item = this.callModal.item;
           item.stage = 'connected';
           item.reminderDate = this.callModal.reminderDate;
@@ -1022,13 +914,11 @@
           alert(`Call outcome logged. Stage moved to 'Connected' for ${item.personName}.`);
         },
 
-        // Touch 3 Modal Trigger: Mark Updated / Upload File
         openFinalizeModal(item) {
           this.finalizeModal.item = item;
           this.finalizeModal.attachmentName = `renewed_${item.docType.toLowerCase().replace(/[^a-z]/g, '')}_2026.pdf`;
           this.finalizeModal.isOpen = true;
         },
-
         saveFinalizedDocument() {
           const item = this.finalizeModal.item;
           item.stage = 'updated';
@@ -1036,38 +926,37 @@
             timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '),
             text: `Touch 3 Completed: Renewed document received via ${this.finalizeModal.channel}. Attachment '${this.finalizeModal.attachmentName}' verified and stored in vault.`
           });
-
-          // Sync with main people list
           const masterRecord = this.peopleList.find(p => p.omang === item.omang);
           if (masterRecord) {
             masterRecord.attachmentName = this.finalizeModal.attachmentName;
             masterRecord.expiryDate = this.finalizeModal.newExpiryDate;
           }
-
           this.finalizeModal.isOpen = false;
           alert(`Document successfully verified and vaulted! ${item.personName} is now marked as 'Updated'.`);
         },
 
-        // Dashboard & Corporate Reports Helpers
         get filtered30DayDocs() {
           return this.peopleList.filter(item => {
             const parts = item.expiryDate.split('-');
             return parts[0] === this.filterYear && parts[1] === this.filterMonth;
           });
         },
-
         getDocsExpiringThisMonth() {
           return this.peopleList.filter(item => item.expiryDate.startsWith('2026-08') || item.expiryDate.startsWith('2026-09'));
         },
-
         getDocTypeBreakdown() {
           const map = {};
           this.peopleList.forEach(p => { map[p.docType] = (map[p.docType] || 0) + 1; });
           return map;
         },
-
         getDocsByType(type) {
           return this.peopleList.filter(p => p.docType === type);
+        },
+        totalPingCount() {
+          return this.orgPingSummary.reduce((sum, o) => sum + o.totalPings, 0);
+        },
+        totalPingRevenue() {
+          return this.totalPingCount() * 0.50;
         },
 
         openFloatingCard(title, type, data) {
@@ -1077,7 +966,6 @@
           this.floatingCard.isOpen = true;
         },
 
-        // B2B Extension Agent Session Handlers
         loginAgent() {
           if (!this.agentLoginForm.agentName) { alert('Please enter your Agent Name.'); return; }
           const isWhite = this.agentLoginForm.org.includes('Police') || this.agentLoginForm.org.includes('Immigration');
@@ -1088,30 +976,23 @@
             isWhitelisted: isWhite
           };
         },
-
         logoutAgent() {
           this.agentSession.isLoggedIn = false;
           this.extQueryResult = null;
         },
-
         executeExtensionPing() {
           const match = this.peopleList.find(p => p.omang === this.extSearchOmang);
           if (match) {
             this.extQueryResult = {
               success: true,
               status: this.agentSession.isWhitelisted ? 'Whitelisted Auto-Bypass' : 'Approved by User',
-              data: {
-                name: match.personName,
-                omang: match.omang,
-                dlStatus: match.docType + ' - Expiry: ' + match.expiryDate
-              }
+              data: { name: match.personName, omang: match.omang, dlStatus: match.docType + ' - Expiry: ' + match.expiryDate }
             };
           } else {
             this.extQueryResult = { success: false, status: 'Record Not Found' };
           }
         },
 
-        // Admin Table Sort & Search
         get filteredAndSortedPeople() {
           let list = [...this.peopleList];
           if (this.searchQuery) {
@@ -1123,7 +1004,6 @@
           else if (this.sortBy === 'expiry_urgent') list.sort((a, b) => new Date(a.expiryDate) - new Date(b.expiryDate));
           return list;
         },
-
         isExpiringSoon(dateStr) {
           return new Date(dateStr) <= new Date('2026-09-30');
         },
@@ -1133,13 +1013,11 @@
           this.uploadModal.form = { id: Date.now().toString(), personName: '', omang: '', docType: 'National ID (Omang)', expiryDate: '2026-10-01', attachmentName: 'doc_attachment.pdf', walletBalance: 50.00 };
           this.uploadModal.isOpen = true;
         },
-
         editAttachment(item) {
           this.uploadModal.isEdit = true;
           this.uploadModal.form = { ...item };
           this.uploadModal.isOpen = true;
         },
-
         saveUploadModal() {
           if (this.uploadModal.isEdit) {
             const idx = this.peopleList.findIndex(p => p.id === this.uploadModal.form.id);
